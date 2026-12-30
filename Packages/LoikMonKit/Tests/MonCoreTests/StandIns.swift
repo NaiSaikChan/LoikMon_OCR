@@ -92,8 +92,10 @@ struct Workshop {
         return document
     }
 
+    /// The limit only ends a test that hangs. Finding the margins of a page takes seconds in a Debug build.
     func wait(_ what: String = "", until: () async -> Bool) async throws {
-        for _ in 0..<500 {
+        let end = ContinuousClock.now + .seconds(60)
+        while ContinuousClock.now < end {
             if await until() { return }
             try await Task.sleep(for: .milliseconds(10))
         }

@@ -98,7 +98,7 @@ final class AppModel {
         source.setEventHandler { [reading, images] in
             MainActor.assumeIsolated {
                 reading.memoryIsShort()
-                Task { await images.forget() }
+                images.forget()
             }
         }
         source.resume()
