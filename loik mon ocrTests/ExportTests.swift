@@ -45,6 +45,12 @@ struct ExportTests {
             let color = try #require(shown.colorAt(x: shown.pixelsWide / 2, y: shown.pixelsHigh / 3)?.usingColorSpace(.deviceRGB))
             #expect(color.blueComponent > 0.7 && color.redComponent < 0.5)
         }
+
+        // A heading goes to the next page together with its picture.
+        let heading = TextBlock(text: "Heading", place: Placement(label: "Section-Header", boxes: []))
+        let titled = ExportBook.Page(name: "1", blocks: [TextBlock(text: String(repeating: "text\n", count: 15)), heading, heading, blocks[1]], pictures: [boxes[0]: picture])
+        let second = try #require(PDFDocument(data: PDFExport.data(ExportBook(title: "p", pages: [titled]))))
+        #expect(second.pageCount == 2 && second.page(at: 0)?.string?.contains("Heading") == false && second.page(at: 1)?.string?.contains("Heading") == true)
     }
 
     @Test("Lines do not run out of the page")

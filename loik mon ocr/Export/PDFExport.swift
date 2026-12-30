@@ -7,7 +7,7 @@ import MonCore
 /// A PDF that can be searched and copied. CoreText stacks the Mon letters, and the letters go into the file.
 nonisolated struct PDFExport {
     private static let sheet = CGRect(x: 0, y: 0, width: 595.28, height: 841.89)  // A4 in points
-    private static let margin = 62.0, textSize = 12.0, headingSize = 16.0, numberSize = 9.0, leading = 1.95, padding = 4.0
+    private static let margin = 62.0, textSize = 12.0, headingSize = 16.0, numberSize = 9.0, leading = 1.95, padding = 4.0, gap = 8.0
     private static let closing = Set("၊။,.!?:;)]}”’\"'"), opening = Set("([{“‘")
     private static var room: Double { sheet.width - 2 * margin }
 
@@ -66,9 +66,10 @@ nonisolated struct PDFExport {
         if let cover = book.cover { drawCover(cover) }
         for page in book.pages {
             if !isOpen || book.startsPages { newPage() }
-            for part in page.parts {
+            let parts = page.parts
+            for (i, part) in parts.enumerated() {
                 switch part {
-                case .text(let block): if let rows = TextTable.rows(of: block.text) { table(rows) } else { paragraph(block) }
+                case .text(let block): if let rows = TextTable.rows(of: block.text) { table(rows) } else { paragraph(block, before: parts[(i + 1)...]) }
                 case .pictures(let row): pictures(row)
                 }
             }
@@ -102,10 +103,13 @@ nonisolated struct PDFExport {
         context.endPDFPage()
     }
 
+    private func sizes(_ row: [ExportPicture]) -> [(width: Double, height: Double)] {
+        ExportPart.sizes(of: row, sheet: Self.sheet.width, width: Self.room, height: Self.sheet.height - 2 * Self.margin - 10, gap: Self.gap)
+    }
+
     /// Pictures side by side, as wide as on the printed page. The JPEG data goes into the file as it is.
     private mutating func pictures(_ row: [ExportPicture]) {
-        let gap = 8.0, most = Self.sheet.height - 2 * Self.margin - 10
-        let sizes = ExportPart.sizes(of: row, sheet: Self.sheet.width, width: Self.room, height: most, gap: gap)
+        let gap = Self.gap, sizes = self.sizes(row)
         let high = sizes.map(\.height).max() ?? 0
         if y - high < Self.margin { newPage() }
         var x = (Self.sheet.width - sizes.reduce(-gap) { $0 + $1.width + gap }) / 2
@@ -230,13 +234,24 @@ nonisolated struct PDFExport {
         return out
     }
 
-    private mutating func paragraph(_ block: TextBlock) {
+    /// The space that has to be left under a heading: two lines of text, or all of the pictures and headings that follow.
+    private func space(for parts: ArraySlice<ExportPart>) -> Double {
+        switch parts.first {
+        case .pictures(let row): sizes(row).map(\.height).max() ?? 0
+        case .text(let block) where block.isHeading:
+            15 + Self.headingSize * Self.leading * Double(styledLines(block.text, Self.headingSize, room: Self.room).count) + space(for: parts.dropFirst())
+        default: 2 * Self.textSize * Self.leading
+        }
+    }
+
+    private mutating func paragraph(_ block: TextBlock, before next: ArraySlice<ExportPart>) {
         let size = block.isHeading ? Self.headingSize : Self.textSize, step = size * Self.leading
         let lines = styledLines(block.text, size, room: Self.room), isTop = y > Self.sheet.height - Self.margin - 1
         if block.isHeading {
             if !isTop { y -= 8 }
-            // A heading stays with the text after it.
-            if y - step * Double(lines.count) - 2 * Self.textSize * Self.leading < Self.margin, !isTop { newPage() }
+            // A heading stays with what comes after it, unless both do not fit on one page.
+            let own = step * Double(lines.count), all = own + 7 + space(for: next), least = own + 2 * Self.textSize * Self.leading
+            if y - (all < Self.sheet.height - 2 * Self.margin ? all : least) < Self.margin, !isTop { newPage() }
         }
         for (i, line) in lines.enumerated() {
             if y - step < Self.margin { newPage() }
