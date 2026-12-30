@@ -25,6 +25,10 @@ struct SheetTools: View {
                 .toggleStyle(.button)
                 .labelStyle(.iconOnly)
                 .hint(words[.showBlocks])
+            Button(words[.removeBlock], systemImage: "trash", action: editor.removeSelection)
+                .labelStyle(.iconOnly)
+                .disabled(!editor.canRemoveSelection)
+                .hint(words[.removeBlockHint])
             Button(words[.clearBlocks], systemImage: "eraser") { isAskingToClear = true }
                 .labelStyle(.iconOnly)
                 .disabled(!editor.isEditable)

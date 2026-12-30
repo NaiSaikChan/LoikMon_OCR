@@ -47,6 +47,7 @@ public final class Library {
             for file in (try? files.contentsOfDirectory(at: folder.appending(path: "pages"), includingPropertiesForKeys: nil)) ?? [] {
                 guard let key = PageKey(file.deletingPathExtension().lastPathComponent), let data = try? Data(contentsOf: file) else { continue }
                 pages[key] = try? JSONDecoder().decode(Page.self, from: data)
+                pages[key]?.orderMarks()
             }
             return Loaded(info: info, folder: folder, pages: pages)
         }
@@ -196,9 +197,10 @@ public final class Library {
     }
 
     /// The user's corrections.
-    public func saveBlocks(_ blocks: [TextBlock], isCleared: Bool, _ key: PageKey, of document: BookDocument) {
+    public func saveBlocks(_ blocks: [TextBlock], isCleared: Bool, hidden: [PageBox] = [], _ key: PageKey, of document: BookDocument) {
         guard contains(document), var page = document.pages[key], page.again == nil else { return }
         page.isCleared = isCleared
+        page.hidden = hidden.isEmpty ? nil : hidden
         page.setBlocks(blocks)
         guard page != document.pages[key] else { return }
         save(page, key, of: document)
@@ -213,7 +215,7 @@ public final class Library {
     /// Back to what was read.
     public func restore(_ key: PageKey, of document: BookDocument) {
         guard var page = document.pages[key], page.again == nil else { return }
-        (page.text, page.places, page.pictures, page.isChecked, page.isCleared) = (page.read, nil, nil, false, false)
+        (page.text, page.places, page.pictures, page.hidden, page.isChecked, page.isCleared) = (page.read, nil, nil, nil, false, false)
         save(page, key, of: document)
     }
 
@@ -251,7 +253,7 @@ public final class Library {
     }
 
     public func find(_ what: String, in document: BookDocument) -> [Found] {
-        let what = what.composed
+        let what = SpellingRules.ordered(what.composed)
         guard !what.isEmpty else { return [] }
         return document.keys.compactMap { key in
             guard let page = document.pages[key], !page.text.isEmpty else { return nil }
@@ -266,7 +268,7 @@ public final class Library {
     /// Replaces a text on all pages. Returns how many times it was found.
     @discardableResult
     public func replace(_ what: String, with by: String, in document: BookDocument) -> Int {
-        let what = what.composed, by = by.composed
+        let what = SpellingRules.ordered(what.composed), by = SpellingRules.ordered(by.composed)
         guard !(what + by).contains(where: \.isNewline) else { return 0 }
         var before: [PageKey: Page] = [:], count = 0
         for hit in find(what, in: document) {

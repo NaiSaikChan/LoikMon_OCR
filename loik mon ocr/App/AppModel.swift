@@ -44,6 +44,10 @@ final class AppModel {
     var textFont: String {
         didSet { UserDefaults.standard.set(textFont, forKey: Self.textFontKey) }
     }
+    /// The color of buttons and selections. Nil is the one of the app.
+    var theme: ThemeColor? {
+        didSet { UserDefaults.standard.set(theme?.hex, forKey: Self.themeKey) }
+    }
     let fonts = InstalledFonts()
     private let menuFont = MenuFont()
     /// Whether to look for a new model once a day.
@@ -52,7 +56,7 @@ final class AppModel {
     }
     @ObservationIgnored private var navigators: [BookDocument.ID: PageNavigator] = [:]
 
-    private static let languageKey = "language", looksKey = "looksForModels", textSizeKey = "textSize", textFontKey = "textFont", speedKey = "secondsPerPage"
+    private static let languageKey = "language", looksKey = "looksForModels", textSizeKey = "textSize", textFontKey = "textFont", speedKey = "secondsPerPage", themeKey = "themeColor"
     static let textSizes = 13.0...34.0
 
     init() {
@@ -62,6 +66,7 @@ final class AppModel {
         textSize = settings.object(forKey: Self.textSizeKey) as? Double ?? 18
 
         textFont = settings.string(forKey: Self.textFontKey) ?? BundledFont.pyidaungsu.family
+        theme = settings.string(forKey: Self.themeKey).flatMap(ThemeColor.init(hex:))
         looksForModels = settings.object(forKey: Self.looksKey) as? Bool ?? true
 
         let models = ModelStore(

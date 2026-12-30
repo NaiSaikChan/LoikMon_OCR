@@ -50,6 +50,9 @@ struct AppCommands: Commands {
             Button(words[.addPicture], systemImage: "photo.badge.plus") { page?.togglePicture() }
                 .keyboardShortcut("d", modifiers: [.command, .shift])
                 .disabled(page?.editor?.isEditable != true)
+            Button(words[.removeBlock], systemImage: "trash") { page?.removeBlock() }
+                .keyboardShortcut(.delete, modifiers: [.command, .shift])
+                .disabled(page?.editor?.canRemoveSelection != true)
         }
         CommandGroup(replacing: .help) {
             Button(words[.help], systemImage: "questionmark.circle") { model.isShowingHelp = true }

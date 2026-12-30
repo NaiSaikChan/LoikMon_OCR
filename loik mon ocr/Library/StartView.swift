@@ -10,12 +10,7 @@ struct StartView: View {
         ScrollView {
             VStack(spacing: 30) {
                 VStack(spacing: 14) {
-                    Text("မန်")
-                        .font(.custom(AppFont.family, fixedSize: 46))
-                        .foregroundStyle(.white)
-                        .frame(width: 92, height: 92)
-                        .background(.tint, in: .rect(cornerRadius: 22))
-                        .accessibilityHidden(true)
+                    AppIcon(size: 128)
                     Text(words[.hero]).appFont(.largeTitle).bold().multilineTextAlignment(.center)
                     Text(words[.welcomeExplained]).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }

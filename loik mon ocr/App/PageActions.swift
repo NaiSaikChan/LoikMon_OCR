@@ -13,6 +13,7 @@ struct PageActions {
     func markChecked() { navigator.toggleChecked() }
     func step(by step: Int) { navigator.step(by: step) }
     func toggleDrawing() { navigator.isDrawing.toggle() }
+    func removeBlock() { editor?.removeSelection() }
     func togglePicture() { navigator.isAddingPicture.toggle() }
 }
 

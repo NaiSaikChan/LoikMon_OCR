@@ -18,6 +18,7 @@ struct loik_mon_ocrApp: App {
             RootView()
                 .environment(model)
                 .appLanguage(model.language)
+                .appTheme(model.theme)
                 .frame(minWidth: 900, minHeight: 560)
                 .task(model.start)
                 .task(model.fonts.watch)
@@ -30,6 +31,7 @@ struct loik_mon_ocrApp: App {
             SettingsView()
                 .environment(model)
                 .appLanguage(model.language)
+                .appTheme(model.theme)
         }
     }
 }

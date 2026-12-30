@@ -5,6 +5,8 @@ struct BlockMark: View {
     let place: BlockPlace
     let isSelected: Bool
     let open: () -> Void
+    let remove: (() -> Void)?
+    @Environment(\.theme) private var theme
     @Environment(\.words) private var words
     @State private var isHovered = false
 
@@ -30,10 +32,13 @@ struct BlockMark: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
+        .contextMenu {
+            if let remove { Button(words[.removeBlock], systemImage: "trash", role: .destructive, action: remove) }
+        }
         .hint(name)
         .accessibilityLabel(name)
     }
 
-    private var color: Color { isFree ? .gold : place.isPicture ? .leaf : .accentColor }
+    private var color: Color { isFree ? .gold : place.isPicture ? .leaf : theme }
     private var name: String { isFree ? words[.freeHint] : place.isBeingRead ? words[.blockReading] : place.isPicture ? words[.picture] : words[.paragraph, place.number] }
 }

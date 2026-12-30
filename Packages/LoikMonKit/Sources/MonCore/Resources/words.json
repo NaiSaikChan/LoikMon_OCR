@@ -901,6 +901,15 @@
   "my": "ပြန်လုပ်ရန်",
   "mnw": "ကၠောန်ပၠန်"
  },
+ "removeBlock": {
+  "en": "Remove the selected block",
+  "my": "ရွေးထားသော Block ကို ဖယ်ရန်",
+  "mnw": "ပတိတ် Block မရုဲစှ်လဝ်"
+ },
+ "removeBlockHint": {
+  "en": "Removes only the selected block. Click a block in the picture to select it.",
+  "my": "ရွေးထားသော Block တစ်ခုကိုသာ ဖယ်မည်။ ပုံပေါ်က Block ကို နှိပ်ပြီး ရွေးပါ။"
+ },
  "removeFile": {
   "en": "Remove",
   "my": "ဖယ်ရန်",
@@ -1096,6 +1105,18 @@
  "textSize": {
   "en": "Text size",
   "my": "စာလုံးအရွယ်"
+ },
+ "themeColor": {
+  "en": "Color of the buttons",
+  "my": "ခလုတ်အရောင်"
+ },
+ "themeOwn": {
+  "en": "Your own color",
+  "my": "ကိုယ်ပိုင်အရောင် ရွေးရန်"
+ },
+ "themeUsual": {
+  "en": "Color of the app",
+  "my": "App ၏ မူလအရောင်"
  },
  "timeLeft": {
   "en": "about {0} left",

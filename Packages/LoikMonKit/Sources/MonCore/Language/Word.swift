@@ -23,12 +23,13 @@ public enum Word: String, CaseIterable, Sendable {
     case nextPage, noDocuments, noText, notReadYet, `open`, optional, original, page, pageList, pageNumbers, pages
     case pagesExplained, paragraph, pause, pausedLine, pausing, pdfHint, pickHint, picture, pictureRemoved, pictures
     case picturesMissing, placing, plainText, previousPage, privacy, rangeBad, rangeHint, rangeNone, readMark
-    case readPicture, readingLine, redo, removeFile, removeFileAsk, removeFileWhy, removeParagraph, removed, rename
-    case replaceAll, replaceWith, replaced, replacedNone, restore, restoreAsk, restoreGo, restoreWhy, reveal, save
-    case saved, saving, selectDocument, settings, setupTitle, shortcuts, showBlocks, skipPictures, smallerText
-    case somePages, start, stateCheck, stateFailed, stateNew, statePaused, stateReading, stateWaiting, stepAdd
-    case stepCheck, stepExport, stepPages, textHint, textOnly, textPanel, textSize, timeLeft, toEditor, toRead
-    case tryAgain, turn, typeHere, underOneMinute, undo, undoIt, unknown, unmark, unsaved, version, waitingAgain
-    case waitingDraw, waitingLine, waitingPage, warnCheck, warnWaiting, welcomeExplained, whichPages, withPictures
-    case wordHint, year, yearHint, yearWrong, zoomIn, zoomOut
+    case readPicture, readingLine, redo, removeBlock, removeBlockHint, removeFile, removeFileAsk, removeFileWhy
+    case removeParagraph, removed, rename, replaceAll, replaceWith, replaced, replacedNone, restore, restoreAsk
+    case restoreGo, restoreWhy, reveal, save, saved, saving, selectDocument, settings, setupTitle, shortcuts
+    case showBlocks, skipPictures, smallerText, somePages, start, stateCheck, stateFailed, stateNew, statePaused
+    case stateReading, stateWaiting, stepAdd, stepCheck, stepExport, stepPages, textHint, textOnly, textPanel
+    case textSize, themeColor, themeOwn, themeUsual, timeLeft, toEditor, toRead, tryAgain, turn, typeHere
+    case underOneMinute, undo, undoIt, unknown, unmark, unsaved, version, waitingAgain, waitingDraw, waitingLine
+    case waitingPage, warnCheck, warnWaiting, welcomeExplained, whichPages, withPictures, wordHint, year, yearHint
+    case yearWrong, zoomIn, zoomOut
 }

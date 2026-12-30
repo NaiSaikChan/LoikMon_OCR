@@ -23,6 +23,7 @@ public enum SpellingRules {
         text = text.replacingExactly("\u{1025}\u{102e}", with: "\u{1026}")
         // Medial ha is stored before asat; the composed form does not reorder these two.
         text = text.replacingExactly("\u{103a}\u{103e}", with: "\u{103e}\u{103a}")
+        text = ordered(text)
         // The same mark twice in a row is always an error.
         text = doubleSign.replacing(in: text) { $0.groups[1] ?? "" }
         text = text.replacingExactly("**", with: "").replacingExactly("__", with: "")
@@ -31,6 +32,19 @@ public enum SpellingRules {
         text = fixWaAndZero(text)
         text = spacing(LanguageJudge.burmeseLetters(burmeseNga(text)))
         return spaces.replacing(in: text) { _ in " " }.trimmed
+    }
+
+    private static let medialAfterE = Pattern("\\u1031([\\u103b-\\u103e\\u105e-\\u1060]+)")
+    private static let asatBeforeE = Pattern("\\u103a(\\u1031[\\u102b\\u102c]?)")
+    private static let asatInO = Pattern("\\u1031\\u103a([\\u102b\\u102c])")
+
+    /// The marks of a syllable in the order of Unicode: medials, E, AA, asat. So စှော် and never စှ်ော or စေှာ်, which look
+    /// nearly the same but are other words for a computer.
+    public static func ordered(_ text: String) -> String {
+        guard text.unicodeScalars.contains("\u{1031}") else { return text }
+        var text = medialAfterE.replacing(in: text) { ($0.groups[1] ?? "") + "\u{1031}" }
+        text = asatBeforeE.replacing(in: text) { ($0.groups[1] ?? "") + "\u{103a}" }
+        return asatInO.replacing(in: text) { "\u{1031}" + ($0.groups[1] ?? "") + "\u{103a}" }
     }
 
     /// The rules above for a text of many lines, with one blank line between paragraphs.
