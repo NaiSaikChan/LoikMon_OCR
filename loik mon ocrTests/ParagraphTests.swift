@@ -34,4 +34,16 @@ struct ParagraphTests {
         view.show(String(repeating: "လိက်မန် ", count: 60))
         #expect(view.height(for: 300) > 3 * one)
     }
+
+    @Test("Asking for the height in another width leaves the lines as they are")
+    func measuring() throws {
+        let view = ParagraphTextView.make()
+        view.show(String(repeating: "လိက်မန် ", count: 60))
+        let high = view.height(for: 500)
+        view.setFrameSize(CGSize(width: 500, height: high))
+        #expect(view.height(for: 200) > high)
+        let container = try #require(view.textContainer), layout = try #require(view.layoutManager)
+        layout.ensureLayout(for: container)
+        #expect(container.size.width == 500 && layout.usedRect(for: container).height <= high)
+    }
 }

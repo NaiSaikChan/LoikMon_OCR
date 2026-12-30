@@ -153,10 +153,13 @@ final class ParagraphTextView: NSTextView, NSLayoutManagerDelegate {
         return layoutManager.extraLineFragmentTextContainer == nil && line.maxY >= layoutManager.usedRect(for: textContainer!).maxY - 1
     }
 
-    /// The height that the text needs in this width.
+    /// The height that the text needs in this width. SwiftUI asks for several widths before it takes one, so the lines on
+    /// the screen get their own width back.
     func height(for width: Double) -> Double {
         guard let layoutManager, let textContainer else { return 0 }
-        if textContainer.size.width != width { textContainer.size = CGSize(width: width, height: .greatestFiniteMagnitude) }
+        let shown = textContainer.size
+        if shown.width != width { textContainer.size = CGSize(width: width, height: .greatestFiniteMagnitude) }
+        defer { if frame.width > 0, frame.width != width { textContainer.size = CGSize(width: frame.width, height: shown.height) } }
         layoutManager.ensureLayout(for: textContainer)
         let least = paragraphStyle.minimumLineHeight
         return max(least, layoutManager.usedRect(for: textContainer).height).rounded(.up) + 2 * textContainerInset.height

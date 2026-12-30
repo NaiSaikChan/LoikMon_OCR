@@ -15,7 +15,8 @@ struct ChoosePagesView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ReadingBanner(document: document)
+            // A new document is started below, after choosing the pages.
+            if document.info.state != .new { ReadingBanner(document: document) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 6) {
