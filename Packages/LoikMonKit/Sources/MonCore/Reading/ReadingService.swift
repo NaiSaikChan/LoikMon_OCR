@@ -438,13 +438,20 @@ public final class ReadingService {
         let before = (activity, documentID)
         (activity, documentID) = (.findingBlocks, document.id)
         defer { (activity, documentID) = before }
-        withoutLayout.formUnion(keys.map { "\(document.id)/\($0)" })
+        // Until the answer is there they still count as not looked at: somebody may be waiting for their pictures.
+        func giveUp(_ keys: [PageKey]) { withoutLayout.formUnion(keys.map { "\(document.id)/\($0)" }) }
         var images: [RGBImage] = [], found: [PageKey] = []
         for key in keys {
-            guard let file = document.file(key.file) else { continue }
+            guard let file = document.file(key.file) else {
+                giveUp([key])
+                continue
+            }
             let view = document.view(of: key)
             let what = PagePicture(url: document.url(of: file), kind: file.kind, page: key.page, turn: view.turn, body: view.body)
-            guard let image = try? await source.picture(what) else { continue }
+            guard let image = try? await source.picture(what) else {
+                giveUp([key])
+                continue
+            }
             images.append(image)
             found.append(key)
         }
@@ -452,11 +459,11 @@ public final class ReadingService {
             let replies = try await reader.read(images, .layout)
             for (key, (reply, image)) in zip(found, zip(replies, images)) {
                 library.storeLayout(await PagePreparer.layout(reply, on: image), key, of: document)
-                withoutLayout.remove("\(document.id)/\(key)")  // it is asked again when the page is read again
             }
         } catch ReaderError.outOfMemory where images.count > 1 {
             pace.shrink()
-            for key in keys { withoutLayout.remove("\(document.id)/\(key)") }
-        } catch {}  // the text can be corrected without the places
+        } catch {
+            giveUp(found)  // the text can be corrected without the places
+        }
     }
 }

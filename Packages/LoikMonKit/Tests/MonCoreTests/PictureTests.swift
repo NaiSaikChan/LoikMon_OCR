@@ -124,6 +124,8 @@ struct PictureTests {
         let document = try await shop.document(chosen: "1-6")
         try await shop.read(document)
         await shop.service.close()
+        for key in document.keys { document.pages[key]?.layout = nil }
+        await shop.reader.set(delay: .milliseconds(300))  // the pages that the model has right now are not done
         await shop.service.findPictures(document.keys, of: document)
         #expect(shop.service.withoutPictures(document.keys, of: document).isEmpty)
         #expect(document.keys.allSatisfy { document.pages[$0]?.blocks.contains(where: \.isPicture) == true })
