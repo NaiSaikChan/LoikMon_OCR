@@ -8,7 +8,7 @@ struct ExportTests {
     private static let text = "ဘာသာမန်ဂှ် ဒှ်ဘာသာမွဲ မဆေၚ်စပ် ကဵု မန်ခမေန်။ "
 
     private func book() -> ExportBook {
-        let long = String(repeating: Self.text, count: 40)
+        let long = String(repeating: Self.text, count: 80)
         var book = ExportBook(
             title: "လိက်မန်",
             pages: [

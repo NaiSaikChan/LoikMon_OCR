@@ -1,5 +1,6 @@
 import AppKit
 import MonCore
+import SwiftUI
 
 /// Menus belong to macOS and have the system's font. This gives them the font of the app's language.
 final class MenuFont: NSObject {

@@ -123,7 +123,8 @@ nonisolated struct PDFExport {
         CTLineGetTypographicBounds(line(Run(text: text, bold: false, italic: false), size).line, nil, nil, nil)
     }
 
-    /// Draws one line. Copying and searching find the real letters, because the glyphs of stacked letters do not tell them.
+    /// Draws one line. The tag has its real letters, because the glyphs of stacked letters do not tell them. Preview does
+    /// not look at the tag: copying from there can mix up the order of Mon letters.
     private func draw(_ runs: [Run], x: Double, y: Double, size: Double) {
         CGPDFContextBeginTag(context, .span, [CGPDFTagProperty.actualText.rawValue: runs.map(\.text).joined()] as CFDictionary)
         var x = x
