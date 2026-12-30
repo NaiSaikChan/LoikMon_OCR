@@ -35,16 +35,20 @@ public enum SpellingRules {
     }
 
     private static let medialAfterE = Pattern("\\u1031([\\u103b-\\u103e\\u105e-\\u1060]+)")
-    private static let asatBeforeE = Pattern("\\u103a(\\u1031[\\u102b\\u102c]?)")
+    private static let asatBeforeO = Pattern("\\u103a(\\u1031[\\u102b\\u102c])")
     private static let asatInO = Pattern("\\u1031\\u103a([\\u102b\\u102c])")
+    private static let asatAfterE = Pattern("\\u1031\\u103a(?![\\u102b\\u102c])")
 
-    /// The marks of a syllable in the order of Unicode: medials, E, AA, asat. So စှော် and never စှ်ော or စေှာ်, which look
-    /// nearly the same but are other words for a computer.
+    /// The marks of a syllable in one order, because words that look the same are other words for a computer.
+    ///
+    /// With AA the asat comes last: စှော် is medial, E, AA, asat. Without AA it comes before E: ရှ်ေ is medial, asat, E. That is
+    /// how Mon is typed and how the model was trained, and fonts on the Mac draw a dotted circle when the asat follows E.
     public static func ordered(_ text: String) -> String {
         guard text.unicodeScalars.contains("\u{1031}") else { return text }
         var text = medialAfterE.replacing(in: text) { ($0.groups[1] ?? "") + "\u{1031}" }
-        text = asatBeforeE.replacing(in: text) { ($0.groups[1] ?? "") + "\u{103a}" }
-        return asatInO.replacing(in: text) { "\u{1031}" + ($0.groups[1] ?? "") + "\u{103a}" }
+        text = asatBeforeO.replacing(in: text) { ($0.groups[1] ?? "") + "\u{103a}" }
+        text = asatInO.replacing(in: text) { "\u{1031}" + ($0.groups[1] ?? "") + "\u{103a}" }
+        return asatAfterE.replacing(in: text) { _ in "\u{103a}\u{1031}" }
     }
 
     /// The rules above for a text of many lines, with one blank line between paragraphs.

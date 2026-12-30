@@ -118,7 +118,7 @@ struct EditingTests {
 
     @Test("A page that an older version read, and what the user types, get the right order of marks")
     func order() async throws {
-        let shop = try Workshop(), wrong = "စ\u{103e}\u{103a}\u{1031}\u{102c}", right = "စှော်"
+        let shop = try Workshop(), wrong = "စ\u{103e}\u{103a}\u{1031}\u{102c} ရ\u{103e}\u{1031}\u{103a}", right = "စ\u{103e}\u{1031}\u{102c}\u{103a} ရ\u{103e}\u{103a}\u{1031}"
         defer { shop.clean() }
         let editor = try await open(shop, "<p>က</p>"), document = editor.document
         document.pages[document.keys[0]]?.text = wrong
