@@ -81,7 +81,7 @@ public enum WordExport {
                 let new = startsPage ? "<w:pageBreakBefore/>" : ""
                 switch part {
                 case .pictures(let row):
-                    out += pictures(row, first: files.count + 1, start: new)
+                    out += pictures(row, first: files.count + 1, start: (page.parts.dropFirst(i + 1).first?.isCaption == true ? "<w:keepNext/>" : "") + new)
                     files += row.map(\.jpeg)
                 case .text(let block):
                     if let rows = TextTable.rows(of: block.text) {

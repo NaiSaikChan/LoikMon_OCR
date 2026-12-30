@@ -53,6 +53,25 @@ struct ExportTests {
         #expect(second.pageCount == 2 && second.page(at: 0)?.string?.contains("Heading") == false && second.page(at: 1)?.string?.contains("Heading") == true)
     }
 
+    @Test("A caption stays on the page of its picture")
+    func caption() throws {
+        let image = NSImage(size: CGSize(width: 60, height: 60), flipped: false) { NSColor.blue.setFill(); $0.fill(); return true }
+        let jpeg = try #require(image.tiffRepresentation.flatMap(NSBitmapImageRep.init)?.representation(using: .jpeg, properties: [:]))
+        let box = PageBox(100, 100, 600, 500)
+        let picture = ExportPicture(jpeg: jpeg, width: 60, height: 60, share: 0.5)  // 298 points high
+        // From much room under the picture to none, at each number of lines before it.
+        for count in 10...20 {
+            let blocks = (0..<count).map { TextBlock(text: "line \($0)") } + [TextBlock(picture: box), TextBlock(text: "caption")]
+            let book = ExportBook(title: "p", pages: [.init(name: "1", blocks: blocks, pictures: [box: picture])])
+            let document = try #require(PDFDocument(data: PDFExport.data(book)))
+            let last = try #require(document.page(at: document.pageCount - 1))
+            guard document.pageCount == 2, last.string?.contains("caption") == true else { continue }
+            let shown = try #require(last.thumbnail(of: CGSize(width: 300, height: 424), for: .mediaBox).tiffRepresentation.flatMap(NSBitmapImageRep.init))
+            let color = try #require(shown.colorAt(x: shown.pixelsWide / 2, y: shown.pixelsHigh / 5)?.usingColorSpace(.deviceRGB))
+            #expect(color.blueComponent > 0.7 && color.redComponent < 0.5, "\(count) lines before")
+        }
+    }
+
     @Test("Lines do not run out of the page")
     func width() throws {
         let document = try #require(PDFDocument(data: PDFExport.data(book())))

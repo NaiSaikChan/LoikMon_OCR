@@ -3,6 +3,12 @@ public enum ExportPart: Sendable {
     case text(TextBlock)
     case pictures([ExportPicture])
 
+    /// A short paragraph, which is probably the caption when it comes after a picture.
+    public var isCaption: Bool {
+        guard case .text(let block) = self, !block.isHeading, TextTable.rows(of: block.text) == nil else { return false }
+        return block.text.unicodeScalars.count <= 200
+    }
+
     /// The parts of a page. A picture that is not in `pictures` is left out.
     static func parts(of blocks: [TextBlock], pictures: [PageBox: ExportPicture]) -> [ExportPart] {
         var out: [ExportPart] = [], last: PageBox?

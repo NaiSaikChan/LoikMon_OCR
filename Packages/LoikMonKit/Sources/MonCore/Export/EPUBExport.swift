@@ -109,7 +109,7 @@ public enum EPUBExport {
             h1, h2 { font-size: 1.3em; font-weight: normal; line-height: 1.7; margin: 1.2em 0 0.6em; page-break-after: avoid; }
             .cover { text-align: center; }
             .cover img { max-width: 100%; max-height: 98vh; }
-            .picture { margin: 0.4em 0 1em; text-align: center; page-break-inside: avoid; }
+            .picture { margin: 0.4em 0 1em; text-align: center; page-break-inside: avoid; page-break-after: avoid; }
             .picture img { height: auto; vertical-align: middle; }
             table { border-collapse: collapse; margin: 0 0 0.8em; }
             td { border: 1px solid #888; padding: 0.1em 0.4em; vertical-align: top; }

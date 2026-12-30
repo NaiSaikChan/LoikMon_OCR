@@ -70,7 +70,7 @@ nonisolated struct PDFExport {
             for (i, part) in parts.enumerated() {
                 switch part {
                 case .text(let block): if let rows = TextTable.rows(of: block.text) { table(rows) } else { paragraph(block, before: parts[(i + 1)...]) }
-                case .pictures(let row): pictures(row)
+                case .pictures(let row): pictures(row, before: parts[(i + 1)...])
                 }
             }
         }
@@ -108,10 +108,11 @@ nonisolated struct PDFExport {
     }
 
     /// Pictures side by side, as wide as on the printed page. The JPEG data goes into the file as it is.
-    private mutating func pictures(_ row: [ExportPicture]) {
+    private mutating func pictures(_ row: [ExportPicture], before next: ArraySlice<ExportPart>) {
         let gap = Self.gap, sizes = self.sizes(row)
         let high = sizes.map(\.height).max() ?? 0
-        if y - high < Self.margin { newPage() }
+        let all = high + captionSpace(next)
+        if y - (all < Self.sheet.height - 2 * Self.margin ? all : high) < Self.margin { newPage() }
         var x = (Self.sheet.width - sizes.reduce(-gap) { $0 + $1.width + gap }) / 2
         for (picture, size) in zip(row, sizes) {
             if let data = CGDataProvider(data: picture.jpeg as CFData),
@@ -234,10 +235,16 @@ nonisolated struct PDFExport {
         return out
     }
 
+    /// A caption stays with the picture above it.
+    private func captionSpace(_ parts: ArraySlice<ExportPart>) -> Double {
+        guard let part = parts.first, part.isCaption, case .text(let block) = part else { return 0 }
+        return 14 + Self.textSize * Self.leading * Double(styledLines(block.text, Self.textSize, room: Self.room).count)
+    }
+
     /// The space that has to be left under a heading: two lines of text, or all of the pictures and headings that follow.
     private func space(for parts: ArraySlice<ExportPart>) -> Double {
         switch parts.first {
-        case .pictures(let row): sizes(row).map(\.height).max() ?? 0
+        case .pictures(let row): (sizes(row).map(\.height).max() ?? 0) + captionSpace(parts.dropFirst())
         case .text(let block) where block.isHeading:
             15 + Self.headingSize * Self.leading * Double(styledLines(block.text, Self.headingSize, room: Self.room).count) + space(for: parts.dropFirst())
         default: 2 * Self.textSize * Self.leading
