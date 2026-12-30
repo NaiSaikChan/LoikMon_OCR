@@ -9,10 +9,15 @@ struct BookExporter {
     let images: PageImages
     let font: ExportFont
 
-    func write(_ keys: [PageKey], as format: ExportFormat, startsPages: Bool, to url: URL) async throws {
-        let pages = keys.compactMap { key -> ExportBook.Page? in
-            guard let page = document.pages[key], page.again == nil else { return nil }
-            return ExportBook.Page(name: String(document.number(of: key)), blocks: page.blocks.filter { !$0.text.trimmed.isEmpty })
+    func write(_ keys: [PageKey], as format: ExportFormat, startsPages: Bool, withPictures: Bool, to url: URL) async throws {
+        var pages: [ExportBook.Page] = []
+        for key in keys {
+            guard let page = document.pages[key], page.again == nil else { continue }
+            let blocks = page.blocks.filter { $0.isPicture || !$0.text.trimmed.isEmpty }
+            let boxes = withPictures && format != .text ? blocks.filter(\.isPicture).compactMap(\.place.boxes.first) : []
+            var pictures: [PageBox: ExportPicture] = [:]
+            if !boxes.isEmpty, let what = document.picture(of: key) { pictures = try await images.pictures(boxes, of: what) }
+            pages.append(ExportBook.Page(name: String(document.number(of: key)), blocks: blocks, pictures: pictures))
         }
         let details = document.info.book
         var book = ExportBook(title: document.title, pages: pages)

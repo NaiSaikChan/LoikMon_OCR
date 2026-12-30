@@ -98,11 +98,36 @@ actor PageRenderer: PageSource {
         guard let context = Self.colorContext(sheet, scale: what.kind == .image ? min(1, fits) : fits, body: .whole), let image = context.makeImage(),
             let turned = Self.turned(image, what.turn)
         else { throw ImportProblem.damaged }
+        return (try Self.jpeg(turned), turned.width, turned.height)
+    }
+
+    /// The pictures on a page as they are, for a file: 300 dots per inch from a PDF, and all pixels of a photo.
+    func pictures(_ boxes: [PageBox], of what: PagePicture) throws -> [PageBox: ExportPicture] {
+        try Task.checkCancellation()
+        let sheet = try sheet(what), longest = 4200 / max(sheet.size.width, sheet.size.height)
+        guard let context = Self.colorContext(sheet, scale: min(longest, what.kind == .pdf ? 300 / 72 : 1), body: what.body), let image = context.makeImage(),
+            let turned = Self.turned(image, what.turn)
+        else { throw ImportProblem.damaged }
+        var out: [PageBox: ExportPicture] = [:]
+        for box in boxes {
+            guard let part = Self.part(box, of: turned) else { continue }
+            out[box] = ExportPicture(jpeg: try Self.jpeg(part), width: part.width, height: part.height, share: Double(box.width) / 1000)
+        }
+        return out
+    }
+
+    /// The box is in thousandths of the picture.
+    static func part(_ box: PageBox, of image: CGImage) -> CGImage? {
+        let x = Double(image.width) / 1000, y = Double(image.height) / 1000
+        return image.cropping(to: CGRect(x: Double(box.x0) * x, y: Double(box.y0) * y, width: Double(box.width) * x, height: Double(box.height) * y).integral)
+    }
+
+    private static func jpeg(_ image: CGImage) throws -> Data {
         let data = NSMutableData()
         guard let target = CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil) else { throw ImportProblem.damaged }
-        CGImageDestinationAddImage(target, turned, [kCGImageDestinationLossyCompressionQuality: 0.88] as CFDictionary)
+        CGImageDestinationAddImage(target, image, [kCGImageDestinationLossyCompressionQuality: 0.88] as CFDictionary)
         guard CGImageDestinationFinalize(target) else { throw ImportProblem.damaged }
-        return (data as Data, turned.width, turned.height)
+        return data as Data
     }
 
     // MARK: Drawing

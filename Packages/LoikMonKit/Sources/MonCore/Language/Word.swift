@@ -3,31 +3,32 @@ import Foundation
 /// The words on the screen. Their texts are in `Resources/words.json`, in English, Burmese and Mon. A test checks that
 /// both lists agree.
 public enum Word: String, CaseIterable, Sendable {
-    case about, aboutTime, actualSize, addExplained, addPageNumbers, againAsk, againButton, againGo, againTurn
-    case againWhy, allChecked, allCheckedState, allPages, already, asText, author, back, badLong, badMissing
-    case badRepeats, blankPage, blockBad, blockEmpty, blockFailed, blockLoading, blockMemory, blockReading
-    case blockReplaced, blockWaiting, bold, bookLanguage, bookTitle, burmese, busy, canStart, cancel, checkExplained
-    case choose, clearAsk, clearBlocks, clearWhy, cleared, close, copied, copyText, cover, coverChange, coverFirst
-    case coverNone, coverOwn, coverPick, coverType, credits, cutMargins, cutMarginsHint, degrees, delete, deleteAsk
-    case deleteWhy, diskProblem, documentName, documents, drawBlock, drawHint, dropFiles, dropNow, earlier, english
-    case epubHint, exportAll, exportButton, exportChecked, exportExplained, exportThis, exportTitle, exported
-    case failedDamagedModel, failedMark, failedMemory, failedNoModel, failedOther, failedPage, fileDamaged
-    case filePassword, fileProblem, fileType, find, findButton, findHint, findTitle, fitWidth, font, fontNoMon
-    case fontNotInside, fontsOfApp, fontsOfMac, fontsOther, format, found, foundNone, freeHint, general, goOn
-    case heading, help, hero, home, hours, italic, joinPrevious, keyJoin, keyPage, keySplit, keyStyle, kinds
-    case language, largerText, later, loading, making, markDone, markHint, minutes, modelAutomatic, modelBack
-    case modelBackWhy, modelDamaged, modelDiskFull, modelDownload, modelDownloading, modelInstalled, modelLook
-    case modelLooking, modelNeeded, modelNeededWhy, modelNeedsApp, modelNewest, modelNone, modelOffline
-    case modelPreparing, modelServer, modelTitle, modelUpdate, modelUpdateButton, modelUpdateWhy, mon, moreFiles
-    case morePage, moveDown, moveUp, needsLook, newPages, next, nextPage, noDocuments, noText, notReadYet, `open`
-    case optional, original, page, pageList, pageNumbers, pages, pagesExplained, paragraph, pause, pausedLine
-    case pausing, pdfHint, pickHint, pictures, placing, plainText, previousPage, privacy, rangeBad, rangeHint
-    case rangeNone, readMark, readingLine, redo, removeFile, removeFileAsk, removeFileWhy, removeParagraph, removed
-    case rename, replaceAll, replaceWith, replaced, replacedNone, restore, restoreAsk, restoreGo, restoreWhy, reveal
-    case save, saved, saving, selectDocument, settings, setupTitle, shortcuts, showBlocks, smallerText, somePages
-    case start, stateCheck, stateFailed, stateNew, statePaused, stateReading, stateWaiting, stepAdd, stepCheck
-    case stepExport, stepPages, textHint, textOnly, textPanel, textSize, timeLeft, toEditor, toRead, tryAgain, turn
-    case typeHere, underOneMinute, undo, undoIt, unknown, unmark, unsaved, version, waitingAgain, waitingDraw
-    case waitingLine, waitingPage, warnCheck, warnWaiting, welcomeExplained, whichPages, wordHint, year, yearHint
-    case yearWrong, zoomIn, zoomOut
+    case about, aboutTime, actualSize, addExplained, addPageNumbers, addPicture, addPictureHint, againAsk
+    case againButton, againGo, againTurn, againWhy, allChecked, allCheckedState, allPages, already, asText, author
+    case back, badLong, badMissing, badRepeats, blankPage, blockBad, blockEmpty, blockFailed, blockLoading
+    case blockMemory, blockReading, blockReplaced, blockWaiting, bold, bookLanguage, bookTitle, burmese, busy
+    case canStart, cancel, checkExplained, choose, clearAsk, clearBlocks, clearWhy, cleared, close, copied, copyText
+    case cover, coverChange, coverFirst, coverNone, coverOwn, coverPick, coverType, credits, cutMargins
+    case cutMarginsHint, degrees, delete, deleteAsk, deleteWhy, diskProblem, documentName, documents, drawBlock
+    case drawHint, dropFiles, dropNow, earlier, english, epubHint, exportAll, exportButton, exportChecked
+    case exportExplained, exportThis, exportTitle, exported, failedDamagedModel, failedMark, failedMemory
+    case failedNoModel, failedOther, failedPage, fileDamaged, filePassword, fileProblem, fileType, find, findButton
+    case findHint, findTitle, fitWidth, font, fontNoMon, fontNotInside, fontsOfApp, fontsOfMac, fontsOther, format
+    case found, foundNone, freeHint, general, goOn, heading, help, hero, home, hours, italic, joinPrevious, keyJoin
+    case keyPage, keySplit, keyStyle, kinds, language, largerText, later, loading, lookingForPictures, making
+    case markDone, markHint, minutes, modelAutomatic, modelBack, modelBackWhy, modelDamaged, modelDiskFull
+    case modelDownload, modelDownloading, modelInstalled, modelLook, modelLooking, modelNeeded, modelNeededWhy
+    case modelNeedsApp, modelNewest, modelNone, modelOffline, modelPreparing, modelServer, modelTitle, modelUpdate
+    case modelUpdateButton, modelUpdateWhy, mon, moreFiles, morePage, moveDown, moveUp, needsLook, newPages, next
+    case nextPage, noDocuments, noText, notReadYet, `open`, optional, original, page, pageList, pageNumbers, pages
+    case pagesExplained, paragraph, pause, pausedLine, pausing, pdfHint, pickHint, picture, pictureRemoved, pictures
+    case picturesMissing, placing, plainText, previousPage, privacy, rangeBad, rangeHint, rangeNone, readMark
+    case readPicture, readingLine, redo, removeFile, removeFileAsk, removeFileWhy, removeParagraph, removed, rename
+    case replaceAll, replaceWith, replaced, replacedNone, restore, restoreAsk, restoreGo, restoreWhy, reveal, save
+    case saved, saving, selectDocument, settings, setupTitle, shortcuts, showBlocks, skipPictures, smallerText
+    case somePages, start, stateCheck, stateFailed, stateNew, statePaused, stateReading, stateWaiting, stepAdd
+    case stepCheck, stepExport, stepPages, textHint, textOnly, textPanel, textSize, timeLeft, toEditor, toRead
+    case tryAgain, turn, typeHere, underOneMinute, undo, undoIt, unknown, unmark, unsaved, version, waitingAgain
+    case waitingDraw, waitingLine, waitingPage, warnCheck, warnWaiting, welcomeExplained, whichPages, withPictures
+    case wordHint, year, yearHint, yearWrong, zoomIn, zoomOut
 }

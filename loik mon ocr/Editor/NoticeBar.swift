@@ -39,7 +39,7 @@ struct NoticeBar: View {
 
     private func canUndo(_ notice: PageEditor.Notice) -> Bool {
         switch notice {
-        case .removed, .cleared, .replacedBlocks: editor.canUndo
+        case .removed, .pictureRemoved, .cleared, .replacedBlocks: editor.canUndo
         default: false
         }
     }
@@ -50,6 +50,7 @@ struct NoticeBar: View {
         case .doubtfulBlock: words[.blockBad]
         case .replacedBlocks(let count): words[.blockReplaced, count]
         case .removed: words[.removed]
+        case .pictureRemoved: words[.pictureRemoved]
         case .cleared: words[.cleared]
         case .blockFailed: words[.blockFailed]
         case .memoryFull: words[.blockMemory]

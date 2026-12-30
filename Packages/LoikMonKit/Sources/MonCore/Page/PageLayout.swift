@@ -33,6 +33,14 @@ enum PageLayout {
         }
     }
 
+    /// The pictures among the blocks. One inside another is left out, and so are specks.
+    static func pictures(in blocks: [LayoutBlock]) -> [(index: Int, box: PageBox)] {
+        let all = blocks.enumerated().filter { !$1.hasText && $1.box.width >= 15 && $1.box.height >= 10 }.map { (index: $0, box: $1.box) }
+        return all.filter { one in
+            !all.contains { $0.index != one.index && one.box.share(in: $0.box) > 0.8 && ($0.box.area, one.index) > (one.box.area, $0.index) }
+        }
+    }
+
     /// The number of characters in each block, when the page has `total` characters.
     ///
     /// The model counts short blocks well, but long ones badly. So the size of the box decides there, and wherever the

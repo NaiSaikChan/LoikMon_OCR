@@ -36,6 +36,12 @@ final class PageImages {
         return image
     }
 
+    /// A part of a page, for the screen.
+    func part(_ box: PageBox, of page: PagePicture) async throws -> CGImage {
+        guard let part = PageRenderer.part(box, of: try await sheet(page)) else { throw ImportProblem.damaged }
+        return part
+    }
+
     func thumbnail(_ what: PagePicture) async throws -> CGImage {
         if let image = cachedThumbnail(what) { return image }
         let image = try await thumbnailRenderer.image(of: what, size: .side(Self.thumbnailSide))
@@ -44,6 +50,10 @@ final class PageImages {
     }
 
     func cover(_ what: PagePicture) async throws -> (jpeg: Data, width: Int, height: Int) { try await thumbnailRenderer.cover(what) }
+
+    func pictures(_ boxes: [PageBox], of page: PagePicture) async throws -> [PageBox: ExportPicture] {
+        try await thumbnailRenderer.pictures(boxes, of: page)
+    }
 
     func forget() {
         sheets.removeAllObjects()

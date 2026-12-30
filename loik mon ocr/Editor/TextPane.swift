@@ -17,7 +17,7 @@ struct TextPane: View {
                     VStack(alignment: .leading, spacing: 4) {
                         PageMessage(navigator: navigator, editor: editor)
                         ForEach(editor.blocks) { block in
-                            ParagraphRow(editor: editor, block: block)
+                            ParagraphRow(editor: editor, block: block, page: navigator.document.picture(of: editor.key))
                         }
                     }
                     .padding(.horizontal, 14)

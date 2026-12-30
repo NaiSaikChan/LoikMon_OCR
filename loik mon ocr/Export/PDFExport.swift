@@ -66,8 +66,11 @@ nonisolated struct PDFExport {
         if let cover = book.cover { drawCover(cover) }
         for page in book.pages {
             if !isOpen || book.startsPages { newPage() }
-            for block in page.blocks {
-                if let rows = TextTable.rows(of: block.text) { table(rows) } else { paragraph(block) }
+            for part in page.parts {
+                switch part {
+                case .text(let block): if let rows = TextTable.rows(of: block.text) { table(rows) } else { paragraph(block) }
+                case .pictures(let row): pictures(row)
+                }
             }
         }
         endPage()
@@ -97,6 +100,24 @@ nonisolated struct PDFExport {
         context.beginPDFPage(nil)
         context.draw(image, in: CGRect(origin: CGPoint(x: (Self.sheet.width - size.width) / 2, y: (Self.sheet.height - size.height) / 2), size: size))
         context.endPDFPage()
+    }
+
+    /// Pictures side by side, as wide as on the printed page. The JPEG data goes into the file as it is.
+    private mutating func pictures(_ row: [ExportPicture]) {
+        let gap = 8.0, most = Self.sheet.height - 2 * Self.margin - 10
+        let sizes = ExportPart.sizes(of: row, sheet: Self.sheet.width, width: Self.room, height: most, gap: gap)
+        let high = sizes.map(\.height).max() ?? 0
+        if y - high < Self.margin { newPage() }
+        var x = (Self.sheet.width - sizes.reduce(-gap) { $0 + $1.width + gap }) / 2
+        for (picture, size) in zip(row, sizes) {
+            if let data = CGDataProvider(data: picture.jpeg as CFData),
+                let image = CGImage(jpegDataProviderSource: data, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+            {
+                context.draw(image, in: CGRect(x: x, y: y - (high + size.height) / 2, width: size.width, height: size.height))
+            }
+            x += size.width + gap
+        }
+        y -= high + 14
     }
 
     /// The headings, to jump to them.

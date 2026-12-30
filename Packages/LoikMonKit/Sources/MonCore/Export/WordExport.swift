@@ -39,34 +39,60 @@ public enum WordExport {
             + String(repeating: "<w:gridCol w:w=\"\(width)\"/>", count: columns) + "</w:tblGrid>\(cells)</w:tbl><w:p/>"
     }
 
+    /// The part of a drawing that is the same for the cover and for pictures in the text. The first link of a picture is rId5.
+    private static func graphic(_ number: Int, _ extent: String) -> String {
+        "<a:graphic xmlns:a=\"\(drawing)/main\"><a:graphicData uri=\"\(drawing)/picture\"><pic:pic xmlns:pic=\"\(drawing)/picture\">"
+            + "<pic:nvPicPr><pic:cNvPr id=\"\(number)\" name=\"picture\(number).jpg\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"rId\(number + 4)\"/>"
+            + "<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext \(extent)/></a:xfrm>"
+            + "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>"
+    }
+
+    private static func extent(_ size: (width: Double, height: Double)) -> String {  // Word counts 12700 to a point
+        "cx=\"\(Int(size.width * 12700))\" cy=\"\(Int(size.height * 12700))\""
+    }
+
     /// The cover on a page of its own, in the middle of the sheet and as large as it allows.
     private static func cover(_ book: ExportBook, _ picture: (jpeg: Data, width: Int, height: Int)) -> String {
-        let size = ExportBook.fitted(picture, width: sheet.width, height: sheet.height)
-        let extent = "cx=\"\(Int(size.width * 12700))\" cy=\"\(Int(size.height * 12700))\""  // Word counts 12700 to a point
+        let extent = extent(ExportBook.fitted(picture, width: sheet.width, height: sheet.height))
         let place = ["H", "V"].map { "<wp:position\($0) relativeFrom=\"page\"><wp:align>center</wp:align></wp:position\($0)>" }.joined()
         return "<w:p><w:r><w:drawing><wp:anchor xmlns:wp=\"\(drawing)/wordprocessingDrawing\" distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\" "
             + "simplePos=\"0\" relativeHeight=\"1\" behindDoc=\"0\" locked=\"0\" layoutInCell=\"1\" allowOverlap=\"1\"><wp:simplePos x=\"0\" y=\"0\"/>"
             + "\(place)<wp:extent \(extent)/><wp:wrapNone/><wp:docPr id=\"1\" name=\"Cover\" descr=\"\(ExportBook.escaped(book.title))\"/><wp:cNvGraphicFramePr/>"
-            + "<a:graphic xmlns:a=\"\(drawing)/main\"><a:graphicData uri=\"\(drawing)/picture\"><pic:pic xmlns:pic=\"\(drawing)/picture\">"
-            + "<pic:nvPicPr><pic:cNvPr id=\"1\" name=\"cover.jpg\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"rId5\"/>"
-            + "<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext \(extent)/></a:xfrm>"
-            + "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>"
+            + "\(graphic(1, extent))</wp:anchor></w:drawing></w:r></w:p>"
     }
 
-    private static func body(_ book: ExportBook) -> String {
-        var out = book.cover.map { cover(book, $0) } ?? ""
+    /// Pictures in the text, as wide as on the printed page. `first`: the number of the first one in the document.
+    private static func pictures(_ row: [ExportPicture], first: Int, start: String) -> String {
+        let room = Double(textWidth) / 20, sizes = ExportPart.sizes(of: row, sheet: sheet.width, width: room, height: sheet.height - 180, gap: 8)
+        let drawings = sizes.enumerated().map { i, size in
+            let number = first + i, extent = extent(size)
+            return "<w:r><w:drawing><wp:inline xmlns:wp=\"\(drawing)/wordprocessingDrawing\" distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\">"
+                + "<wp:extent \(extent)/><wp:docPr id=\"\(number)\" name=\"Picture \(number)\"/><wp:cNvGraphicFramePr/>\(graphic(number, extent))</wp:inline></w:drawing></w:r>"
+        }
+        return "<w:p><w:pPr>\(start)<w:jc w:val=\"center\"/></w:pPr>" + drawings.joined(separator: "<w:r><w:t xml:space=\"preserve\"> </w:t></w:r>") + "</w:p>"
+    }
+
+    /// The text of the document, and its pictures in the order of their numbers.
+    private static func body(_ book: ExportBook) -> (text: String, pictures: [Data]) {
+        var out = book.cover.map { cover(book, $0) } ?? "", files = book.cover.map { [$0.jpeg] } ?? []
         for (n, page) in book.pages.enumerated() {
-            for (i, block) in page.blocks.enumerated() {
+            for (i, part) in page.parts.enumerated() {
                 let startsPage = i == 0 && (n == 0 ? book.cover != nil : book.startsPages)
                 let new = startsPage ? "<w:pageBreakBefore/>" : ""
-                if let rows = TextTable.rows(of: block.text) {
-                    out += (startsPage ? "<w:p><w:pPr>\(new)</w:pPr></w:p>" : "") + table(rows)
-                } else {
-                    out += "<w:p><w:pPr>\(block.isHeading ? "<w:pStyle w:val=\"Heading1\"/>" : "")\(new)</w:pPr>\(runs(block.text))</w:p>"
+                switch part {
+                case .pictures(let row):
+                    out += pictures(row, first: files.count + 1, start: new)
+                    files += row.map(\.jpeg)
+                case .text(let block):
+                    if let rows = TextTable.rows(of: block.text) {
+                        out += (startsPage ? "<w:p><w:pPr>\(new)</w:pPr></w:p>" : "") + table(rows)
+                    } else {
+                        out += "<w:p><w:pPr>\(block.isHeading ? "<w:pStyle w:val=\"Heading1\"/>" : "")\(new)</w:pPr>\(runs(block.text))</w:p>"
+                    }
                 }
             }
         }
-        return out
+        return (out, files)
     }
 
     private static func relations(_ items: [(type: String, target: String)]) -> String {
@@ -76,9 +102,10 @@ public enum WordExport {
 
     public static func data(_ book: ExportBook) throws -> Data {
         let escaped = ExportBook.escaped, name = escaped(book.font.family), monName = escaped(book.font.monFamily)
+        let (body, pictures) = body(book)
         let embedded = book.font.embeddedForScripts.map { (font: $0, key: UUID()) }
         let fonts = " w:ascii=\"\(name)\" w:hAnsi=\"\(name)\" w:eastAsia=\"\(monName)\" w:cs=\"\(monName)\""
-        let document = "\(head)<w:document \(word)><w:body>\(body(book))<w:sectPr><w:footerReference w:type=\"default\" r:id=\"rId4\"/>"
+        let document = "\(head)<w:document \(word)><w:body>\(body)<w:sectPr><w:footerReference w:type=\"default\" r:id=\"rId4\"/>"
             + "<w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1304\" w:right=\"1304\" w:bottom=\"1304\" w:left=\"1304\" "
             + "w:header=\"708\" w:footer=\"708\" w:gutter=\"0\"/>\(book.cover == nil ? "" : "<w:pgNumType w:start=\"0\"/><w:titlePg/>")"
             + "</w:sectPr></w:body></w:document>"
@@ -112,10 +139,10 @@ public enum WordExport {
         let year = book.year.isEmpty ? "" : "<property fmtid=\"{D5CDD505-2E9C-101B-9397-08002B2CF9AE}\" pid=\"2\" name=\"Year\"><vt:lpwstr>\(book.year)</vt:lpwstr></property>"
         let custom = "\(head)<Properties xmlns=\"\(office)/custom-properties\" xmlns:vt=\"\(office)/docPropsVTypes\">\(year)</Properties>"
 
-        // The numbers are used above: rId4 is the footer, rId5 the cover.
+        // The numbers are used above: rId4 is the footer, rId5 the first picture.
         var links = [("styles", "styles.xml"), ("settings", "settings.xml"), ("fontTable", "fontTable.xml"), ("footer", "footer1.xml")]
             .map { ("\(office)/relationships/\($0.0)", $0.1) }
-        if book.cover != nil { links.append(("\(office)/relationships/image", "media/cover.jpg")) }
+        links += pictures.indices.map { ("\(office)/relationships/image", "media/picture\($0 + 1).jpg") }
 
         var zip = ZipArchive()
         zip.add("[Content_Types].xml", types)
@@ -131,7 +158,7 @@ public enum WordExport {
         zip.add("word/fontTable.xml", fontTable)
         zip.add("word/footer1.xml", footer)
         zip.add("word/_rels/document.xml.rels", relations(links))
-        if let cover = book.cover { zip.add("word/media/cover.jpg", cover.jpeg) }
+        for (i, picture) in pictures.enumerated() { zip.add("word/media/picture\(i + 1).jpg", picture) }
         zip.add("word/_rels/fontTable.xml.rels", relations(embedded.indices.map { ("\(office)/relationships/font", "fonts/font\($0 + 1).odttf") }))
         for (i, item) in embedded.enumerated() {
             zip.add("word/fonts/font\(i + 1).odttf", hidden(font: try Data(contentsOf: item.font.file), key: item.key))

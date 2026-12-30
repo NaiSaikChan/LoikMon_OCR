@@ -22,6 +22,15 @@
   "my": "စာမျက်နှာနံပါတ်များ ထည့်မည်",
   "mnw": "စုတ် ဂၞန်မုက်လိက်"
  },
+ "addPicture": {
+  "en": "Add a picture",
+  "my": "ပုံ ထည့်ရန်",
+  "mnw": "စုတ် ဗီုရုပ်"
+ },
+ "addPictureHint": {
+  "en": "Drag around the picture on the page. It goes into the text at its place. Press Esc when you are done.",
+  "my": "စာမျက်နှာထဲက ပုံပေါ်တွင် mouse ဖြင့် ဖိဆွဲပါ။ ပုံကို စာထဲ သူ့နေရာမှာ ထည့်ပေးမည်။ ပြီးလျှင် Esc နှိပ်ပါ။"
+ },
  "againAsk": {
   "en": "Read this page again?",
   "my": "ဒီစာမျက်နှာကို ပြန်ဖတ်မလား။",
@@ -568,6 +577,13 @@
   "my": "OCR မော်ဒယ်ကို ဖွင့်နေသည်…",
   "mnw": "ပံက်ဒၟံၚ် မဝ်ဒေလ် OCR…"
  },
+ "lookingForPictures": {
+  "en": "Looking for pictures: {0} pages left",
+  "my": "ပုံများကို ရှာနေသည်: {0} မျက်နှာ ကျန်"
+ },
+ "lookingForPictures.one": {
+  "en": "Looking for pictures: 1 page left"
+ },
  "making": {
   "en": "Making the file…",
   "my": "ဖိုင် ပြုလုပ်နေသည်…",
@@ -731,8 +747,8 @@
   "mnw": "လိက် ဟွံမွဲဏီ။ စုတ်ဝှာၚ်မွဲတုဲ စညိ။"
  },
  "noText": {
-  "en": "There is no text to export yet.",
-  "my": "ထုတ်ရန် စာ မရှိသေးပါ။"
+  "en": "There is nothing to export yet.",
+  "my": "ထုတ်ရန် ဘာမှ မရှိသေးပါ။"
  },
  "notReadYet": {
   "en": "not read yet",
@@ -811,10 +827,27 @@
   "my": "ပုံကို နှိပ်ပြီး ရွေးပါ။ Shift နှိပ်ထားပြီး နှိပ်လျှင် အတွဲလိုက် ရွေးနိုင်သည်။",
   "mnw": "ဍဵု ဗီုရုပ်တုဲ ရုဲစှ်ညိ။ ဍဵုလဝ် Shift မ္ဂး ရုဲစှ် အဆက်ဆက် ဂွံ။"
  },
+ "picture": {
+  "en": "Picture",
+  "my": "ပုံ",
+  "mnw": "ဗီုရုပ်"
+ },
+ "pictureRemoved": {
+  "en": "Picture removed.",
+  "my": "ပုံကို ဖယ်ပြီး။",
+  "mnw": "ပတိတ် ဗီုရုပ်တုဲယျ။"
+ },
  "pictures": {
   "en": "Pictures",
   "my": "ဓာတ်ပုံများ",
   "mnw": "ဗီုရုပ်ဂမၠိုၚ်"
+ },
+ "picturesMissing": {
+  "en": "{0} pages were not searched for pictures. Their pictures may be missing.",
+  "my": "{0} မျက်နှာတွင် ပုံများကို မရှာရသေးပါ။ ပုံ ကျန်နေနိုင်သည်။"
+ },
+ "picturesMissing.one": {
+  "en": "1 page was not searched for pictures. Its pictures may be missing."
  },
  "placing": {
   "en": "Finding the paragraphs in the picture…",
@@ -853,6 +886,10 @@
   "en": "read",
   "my": "ဖတ်ပြီး",
   "mnw": "ဗှ်တုဲ"
+ },
+ "readPicture": {
+  "en": "Read the text in it",
+  "my": "ပုံထဲက စာကို ဖတ်ရန်"
  },
  "readingLine": {
   "en": "{0} of {1} pages ready",
@@ -973,6 +1010,10 @@
   "my": "Block များ ပြရန်",
   "mnw": "ထ္ၜး Block"
  },
+ "skipPictures": {
+  "en": "Do not wait",
+  "my": "မစောင့်တော့ပါ"
+ },
  "smallerText": {
   "en": "Smaller text",
   "my": "စာလုံးသေးရန်",
@@ -1044,9 +1085,8 @@
   "mnw": "လိက်ဟေၚ်"
  },
  "textOnly": {
-  "en": "Text and tables are exported. Photos and columns of the original are not included.",
-  "my": "စာသားနှင့် ဇယားကိုသာ ထုတ်ပေးသည်။ မူရင်းထဲက ဓာတ်ပုံနှင့် စာကော်လံ အနေအထား မပါပါ။",
-  "mnw": "ပတိတ် လိက် ကေုာံ ဇယာဟေၚ်။ ဗီုရုပ် ဟွံပါလုပ်။"
+  "en": "Text, tables and pictures are exported in reading order. Columns are not kept.",
+  "my": "စာသား၊ ဇယားနှင့် ပုံများကို ဖတ်ရမည့် အစဉ်အတိုင်း ထုတ်ပေးသည်။ စာကော်လံ အနေအထား မပါပါ။"
  },
  "textPanel": {
   "en": "Text",
@@ -1160,6 +1200,11 @@
   "en": "Pages",
   "my": "ပါဝင်မည့် စာမျက်နှာများ",
   "mnw": "မုက်လိက်ဂမၠိုၚ်"
+ },
+ "withPictures": {
+  "en": "Include the pictures",
+  "my": "ပုံများ ထည့်ရန်",
+  "mnw": "စုတ် ဗီုရုပ်ဂမၠိုၚ်"
  },
  "wordHint": {
   "en": "To keep editing",

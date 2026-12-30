@@ -10,7 +10,7 @@ struct BlockOverlay: View {
 
     var body: some View {
         ZStack {
-            if navigator.showsBlocks || navigator.isDrawing || editor.blocks.contains(where: \.isBeingRead) {
+            if navigator.showsBlocks || navigator.tool != nil || editor.blocks.contains(where: \.isBeingRead) {
                 BlockLayout {
                     ForEach(places) { place in
                         BlockMark(place: place, isSelected: place.blocks.contains { $0 == editor.selection }, open: { open(place) })
@@ -24,13 +24,13 @@ struct BlockOverlay: View {
                             .layoutValue(key: PageBoxKey.self, value: drawn)
                     }
                 }
-                .allowsHitTesting(!navigator.isDrawing)
+                .allowsHitTesting(navigator.tool == nil)
             }
-            if navigator.isDrawing {
+            if let tool = navigator.tool {
                 GeometryReader { space in
                     Color.clear
                         .contentShape(.rect)
-                        .gesture(drawing(in: space.size))
+                        .gesture(marking(tool, in: space.size))
                         .pointerStyle(.rectSelection)
                 }
             }
@@ -46,13 +46,13 @@ struct BlockOverlay: View {
                     out[i].blocks.append(block.id)
                 } else {
                     index[box] = out.count
-                    out.append(BlockPlace(id: box, label: block.content.place.label, number: number + 1, blocks: [block.id], isBeingRead: block.isBeingRead))
+                    out.append(BlockPlace(id: box, label: block.content.place.label, number: number + 1, blocks: [block.id], isBeingRead: block.isBeingRead, isPicture: block.content.isPicture))
                 }
             }
         }
         for free in editor.free where index[free.box] == nil {
             index[free.box] = out.count
-            out.append(BlockPlace(id: free.box, label: free.label, number: 0, blocks: [], isBeingRead: false))
+            out.append(BlockPlace(id: free.box, label: free.label, number: 0, blocks: [], isBeingRead: false, isPicture: false))
         }
         return out
     }
@@ -64,7 +64,7 @@ struct BlockOverlay: View {
         editor.selection = place.blocks[now.map { ($0 + 1) % place.blocks.count } ?? 0]
     }
 
-    private func drawing(in size: CGSize) -> some Gesture {
+    private func marking(_ tool: MarkingTool, in size: CGSize) -> some Gesture {
         let box = { (value: DragGesture.Value) in
             PageBox(
                 corner: (value.startLocation.x / size.width * 1000, value.startLocation.y / size.height * 1000),
@@ -74,7 +74,10 @@ struct BlockOverlay: View {
             .onChanged { drawn = box($0) }
             .onEnded { value in
                 drawn = nil
-                editor.draw(box(value))
+                switch tool {
+                case .text: editor.draw(box(value))
+                case .picture: editor.addPicture(box(value))
+                }
             }
     }
 }

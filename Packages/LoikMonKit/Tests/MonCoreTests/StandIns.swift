@@ -43,6 +43,9 @@ actor StandInReader: PageReader {
     var most = 100
     var answer: @Sendable (Int) -> String = { "<p>စာမျက်နှာ \($0)</p><p>second</p>" }
     var delay = Duration.zero
+    var picture: PageBox?
+
+    func show(_ picture: PageBox) { self.picture = picture }
 
     func set(most: Int = 100, delay: Duration = .zero, answer: (@Sendable (Int) -> String)? = nil) {
         (self.most, self.delay) = (most, delay)
@@ -58,7 +61,8 @@ actor StandInReader: PageReader {
         return images.map { image in
             if question == .layout {
                 let one = "{\"label\": \"Section-Header\", \"bbox\": \"100 100 900 200\", \"count\": 10}"
-                return ModelReply(text: "[\(one), {\"label\": \"Text\", \"bbox\": \"100 300 900 400\", \"count\": 6}]", tokens: 40)
+                let photo = picture.map { ", {\"label\": \"Image\", \"bbox\": \"\($0.x0) \($0.y0) \($0.x1) \($0.y1)\", \"count\": 0}" } ?? ""
+                return ModelReply(text: "[\(one)\(photo), {\"label\": \"Text\", \"bbox\": \"100 300 900 400\", \"count\": 6}]", tokens: 40)
             }
             return ModelReply(text: image.pixels[1] == 1 ? "<p>drawn</p>" : answer(Int(image.pixels[0])), tokens: 20)
         }

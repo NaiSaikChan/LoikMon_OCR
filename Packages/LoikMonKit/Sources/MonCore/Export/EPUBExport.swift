@@ -5,17 +5,18 @@ public enum EPUBExport {
     /// A heading starts a new file when the one before has at least this many characters.
     private static let chapter = 3000, longest = 60_000
 
-    private struct Part { let page: String, block: TextBlock }
+    private struct Part { let page: String, content: ExportPart }
 
     /// The files of the book. Each one starts on a new page of the reader.
     private static func files(_ book: ExportBook) -> [[Part]] {
         var out: [[Part]] = [], size = 0
         for page in book.pages {
-            for (i, block) in page.blocks.enumerated() {
-                let startsFile = book.startsPages ? i == 0 : block.isHeading && size >= chapter || size > longest
+            for (i, part) in page.parts.enumerated() {
+                let block: TextBlock? = if case .text(let block) = part { block } else { nil }
+                let startsFile = book.startsPages ? i == 0 : block?.isHeading == true && size >= chapter || size > longest
                 if out.isEmpty || startsFile { (out, size) = (out + [[]], 0) }
-                out[out.count - 1].append(Part(page: page.name, block: block))
-                size += block.text.unicodeScalars.count
+                out[out.count - 1].append(Part(page: page.name, content: part))
+                size += block?.text.unicodeScalars.count ?? 0
             }
         }
         return out
@@ -39,17 +40,28 @@ public enum EPUBExport {
         }
 
         var texts: [(file: String, data: String)] = [], contents: [(target: String, name: String)] = [], pages: [(target: String, name: String)] = []
-        var headings = 0
+        var headings = 0, pictures: [Data] = []
         for (n, parts) in files(book).enumerated() {
             let number = String(n + 1), file = "text\(String(repeating: "0", count: max(0, 4 - number.count)))\(number).xhtml"
             let body = parts.map { part -> String in
-                if let rows = TextTable.rows(of: part.block.text) {
+                let block: TextBlock
+                switch part.content {
+                case .text(let text): block = text
+                case .pictures(let row):
+                    // As wide as on the page, whose text takes about 78% of the paper.
+                    let sizes = ExportPart.sizes(of: row, sheet: 100 / 0.78, width: 100, height: 130, gap: 2)
+                    return "<div class=\"picture\">" + zip(row, sizes).map { picture, size in
+                        pictures.append(picture.jpeg)
+                        return "<img src=\"picture\(pictures.count).jpg\" alt=\"\" style=\"width: \(Int(size.width))%\"/>"
+                    }.joined(separator: " ") + "</div>"
+                }
+                if let rows = TextTable.rows(of: block.text) {
                     return "<table>" + rows.map { "<tr>" + $0.map { "<td>\(look($0))</td>" }.joined() + "</tr>" }.joined() + "</table>"
                 }
-                guard part.block.isHeading else { return "<p>\(look(part.block.text))</p>" }
+                guard block.isHeading else { return "<p>\(look(block.text))</p>" }
                 headings += 1
-                contents.append(("\(file)#h\(headings)", ExportBook.escaped(ExportBook.oneLine(part.block.text))))
-                return "<h2 id=\"h\(headings)\">\(look(part.block.text))</h2>"
+                contents.append(("\(file)#h\(headings)", ExportBook.escaped(ExportBook.oneLine(block.text))))
+                return "<h2 id=\"h\(headings)\">\(look(block.text))</h2>"
             }
             texts.append((file, page(body.joined(separator: "\n"))))
             pages.append((file, ExportBook.escaped(parts[0].page)))
@@ -75,6 +87,7 @@ public enum EPUBExport {
             items = "<item id=\"cover\" href=\"cover.jpg\" media-type=\"image/jpeg\" properties=\"cover-image\"/>"
         }
         items += texts.enumerated().map { "<item id=\"t\($0)\" href=\"\($1.file)\" media-type=\"application/xhtml+xml\"/>" }.joined()
+        items += pictures.indices.map { "<item id=\"p\($0 + 1)\" href=\"picture\($0 + 1).jpg\" media-type=\"image/jpeg\"/>" }.joined()
         let fonts = book.font.embeddedAsList.enumerated().map { (name: "font\($0 + 1).\($1.file.pathExtension.lowercased())", font: $1) }
         let fontItems = fonts.enumerated().map {
             "<item id=\"font\($0 + 1)\" href=\"\($1.name)\" media-type=\"font/\($1.font.file.pathExtension.lowercased())\"/>"
@@ -95,6 +108,8 @@ public enum EPUBExport {
             h1, h2 { font-size: 1.3em; font-weight: normal; line-height: 1.7; margin: 1.2em 0 0.6em; page-break-after: avoid; }
             .cover { text-align: center; }
             .cover img { max-width: 100%; max-height: 98vh; }
+            .picture { margin: 0.4em 0 1em; text-align: center; page-break-inside: avoid; }
+            .picture img { height: auto; vertical-align: middle; }
             table { border-collapse: collapse; margin: 0 0 0.8em; }
             td { border: 1px solid #888; padding: 0.1em 0.4em; vertical-align: top; }
 
@@ -111,6 +126,7 @@ public enum EPUBExport {
         zip.add("OEBPS/style.css", css)
         for font in fonts { zip.add("OEBPS/\(font.name)", try Data(contentsOf: font.font.file)) }
         if let cover = book.cover { zip.add("OEBPS/cover.jpg", cover.jpeg) }
+        for (i, picture) in pictures.enumerated() { zip.add("OEBPS/picture\(i + 1).jpg", picture) }
         for text in texts { zip.add("OEBPS/\(text.file)", text.data) }
         return zip.finished()
     }

@@ -55,6 +55,20 @@ struct RenderingTests {
         #expect(isDark(box, 0.1, 0.1) && isDark(box, 0.9, 0.9))
     }
 
+    @Test("The pictures of a page are cut out as they are printed")
+    func pictures() async throws {
+        let box = PageBox(0, 0, 500, 500), right = PageBox(600, 100, 900, 400)
+        let page = try PagePicture(url: file(), kind: .pdf, page: 1)
+        let pictures = try await PageRenderer().pictures([box, right], of: page)
+        let dark = try #require(pictures[box]), light = try #require(pictures[right])
+        #expect(dark.share == 0.5 && abs(Double(dark.height) / Double(dark.width) - 2) < 0.02 && dark.width > 400)
+        func shade(_ picture: ExportPicture) throws -> CGFloat {
+            let image = try #require(NSBitmapImageRep(data: picture.jpeg))
+            return try #require(image.colorAt(x: image.pixelsWide / 2, y: image.pixelsHigh / 2)?.usingColorSpace(.deviceRGB)).brightnessComponent
+        }
+        #expect(try shade(dark) < 0.1 && shade(light) > 0.9)
+    }
+
     @Test("Other files are refused")
     func refused() async throws {
         let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).pdf")

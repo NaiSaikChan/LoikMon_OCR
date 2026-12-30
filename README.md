@@ -7,6 +7,8 @@ A native Mac app that turns the Mon text in books and photos into text you can e
 3. **Check and correct**: the picture on the left, the text on the right.
 4. **Export**: Word, PDF, EPUB or plain text, with cover, title, author, language and year.
 
+Pictures on a page are found by the model, cut out of the original and put into the text at their place, also in the Word, PDF and EPUB files. In the check step one can be moved, removed, or added by drawing around it.
+
 The screen is in English, Mon and Burmese. Needs a Mac with Apple silicon, 8 GB of memory or more, and about 3 GB of free disk space.
 
 ## Build

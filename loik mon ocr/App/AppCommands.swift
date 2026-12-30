@@ -47,6 +47,9 @@ struct AppCommands: Commands {
             Divider()
             Button(words[.drawBlock], systemImage: "rectangle.dashed") { page?.toggleDrawing() }
                 .keyboardShortcut("d")
+            Button(words[.addPicture], systemImage: "photo.badge.plus") { page?.togglePicture() }
+                .keyboardShortcut("d", modifiers: [.command, .shift])
+                .disabled(page?.editor?.isEditable != true)
         }
         CommandGroup(replacing: .help) {
             Button(words[.help], systemImage: "questionmark.circle") { model.isShowingHelp = true }
