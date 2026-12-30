@@ -37,13 +37,18 @@ final class AppModel {
         didSet { UserDefaults.standard.set(textSize, forKey: Self.textSizeKey) }
     }
 
+    /// The font of the text of books: one of the app, or one of this Mac.
+    var textFont: String {
+        didSet { UserDefaults.standard.set(textFont, forKey: Self.textFontKey) }
+    }
+    let fonts = InstalledFonts()
     /// Whether to look for a new model once a day.
     var looksForModels: Bool {
         didSet { UserDefaults.standard.set(looksForModels, forKey: Self.looksKey) }
     }
     @ObservationIgnored private var navigators: [BookDocument.ID: PageNavigator] = [:]
 
-    private static let languageKey = "language", looksKey = "looksForModels", textSizeKey = "textSize", speedKey = "secondsPerPage"
+    private static let languageKey = "language", looksKey = "looksForModels", textSizeKey = "textSize", textFontKey = "textFont", speedKey = "secondsPerPage"
     static let textSizes = 13.0...34.0
 
     init() {
@@ -52,6 +57,7 @@ final class AppModel {
         language = settings.string(forKey: Self.languageKey).flatMap(AppLanguage.init) ?? .preferred(by: Locale.preferredLanguages)
         textSize = settings.object(forKey: Self.textSizeKey) as? Double ?? 18
 
+        textFont = settings.string(forKey: Self.textFontKey) ?? BundledFont.pyidaungsu.family
         looksForModels = settings.object(forKey: Self.looksKey) as? Bool ?? true
 
         let models = ModelStore(

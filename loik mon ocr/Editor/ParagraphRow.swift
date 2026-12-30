@@ -46,7 +46,7 @@ struct ParagraphRow: View {
 
     private var field: some View {
         ParagraphField(
-            text: block.content.text, label: words[.paragraph, number], size: model.textSize, isHeading: block.content.isHeading, isEditable: editor.isEditable,
+            text: block.content.text, label: words[.paragraph, number], font: model.textFont, size: model.textSize, isHeading: block.content.isHeading, isEditable: editor.isEditable,
             cursor: editor.cursor?.block == block.id ? editor.cursor : nil,
             onChange: { editor.setText($0, of: block.id) },
             onFocus: { if !isSelected { editor.selection = block.id } },

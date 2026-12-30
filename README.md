@@ -47,6 +47,10 @@ The spelling and page rules are those of [mon-ocr](https://github.com/NaiSaikCha
 
 The words of the screen are in `MonCore/Resources/words.json`. A word without Mon is shown in Burmese.
 
+## Fonts
+
+Pyidaungsu, mm3anonta and Padauk come with the app. In the settings and at export, any font that is installed on the Mac can be chosen too; the ones with Mon letters are listed first, and letters that a font lacks are shown in Pyidaungsu. A font goes into Word and EPUB files only when its maker allows that. The app says so when it cannot.
+
 ## Your documents
 
 They are in the app's own folder: `~/Library/Containers/com.loikmon.loik-mon-ocr/Data/Library/Application Support/LoikMonOCR`. Each has a copy of the files, the text as it was read, and your corrections. They are not used for training.

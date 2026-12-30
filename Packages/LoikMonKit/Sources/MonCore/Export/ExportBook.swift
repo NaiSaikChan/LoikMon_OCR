@@ -14,6 +14,7 @@ public struct ExportBook: Sendable {
     public var author = ""
     public var language = BookDetails.Language.mon
     public var year = ""
+    public var font = ExportFont(.pyidaungsu)
     /// Only the pages that have text.
     public let pages: [Page]
     /// Whether each scanned page starts a new page.

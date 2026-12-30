@@ -15,7 +15,8 @@ struct TableGrid: View {
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(rows[row].indices, id: \.self) { column in
                         ParagraphField(
-                            text: rows[row][column], label: "\(words.digits(row + 1)), \(words.digits(column + 1))", size: model.textSize * 0.9,
+                            text: rows[row][column], label: "\(words.digits(row + 1)), \(words.digits(column + 1))", font: model.textFont,
+                            size: model.textSize * 0.9,
                             isEditable: editor.isEditable,
                             onChange: { editor.setCell($0, row: row, column: column, of: block.id) },
                             onFocus: { if editor.selection != block.id { editor.selection = block.id } },

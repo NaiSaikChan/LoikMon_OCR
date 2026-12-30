@@ -20,6 +20,7 @@ struct loik_mon_ocrApp: App {
                 .appLanguage(model.language)
                 .frame(minWidth: 900, minHeight: 560)
                 .task(model.start)
+                .task(model.fonts.watch)
                 .onAppear { delegate.model = model }
         }
         .defaultSize(width: 1320, height: 860)
