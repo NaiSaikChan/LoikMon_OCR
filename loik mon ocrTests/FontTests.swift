@@ -31,7 +31,7 @@ struct FontTests {
         #expect(try PDFDocument(data: PDFExport.data(book))?.pageCount == 1)
     }
 
-    @Test("The list has the fonts of the Mac, without the ones of the app")
+    @MainActor @Test("The list has the fonts of the Mac, without the ones of the app")
     func list() async {
         let fonts = InstalledFonts()
         let watching = Task { await fonts.watch() }

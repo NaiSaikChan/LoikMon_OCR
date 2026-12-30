@@ -125,7 +125,7 @@ nonisolated struct PDFExport {
 
     /// Draws one line. Copying and searching find the real letters, because the glyphs of stacked letters do not tell them.
     private func draw(_ runs: [Run], x: Double, y: Double, size: Double) {
-        CGPDFContextBeginTag(context, .span, [CGPDFTagProperty.actualText: runs.map(\.text).joined()] as CFDictionary)
+        CGPDFContextBeginTag(context, .span, [CGPDFTagProperty.actualText.rawValue: runs.map(\.text).joined()] as CFDictionary)
         var x = x
         for run in runs {
             let (line, face) = line(run, size)

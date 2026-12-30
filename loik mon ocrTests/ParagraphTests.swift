@@ -3,7 +3,7 @@ import MonCore
 import Testing
 @testable import loik_mon_ocr
 
-@Suite("Text of a paragraph")
+@MainActor @Suite("Text of a paragraph")
 struct ParagraphTests {
     @Test("Marks survive the text view")
     func marks() {
