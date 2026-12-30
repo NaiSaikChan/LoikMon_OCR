@@ -108,7 +108,7 @@ nonisolated struct PDFExport {
                 kCGPDFOutlineDestinationRect: CGRect(x: 0, y: heading.y - 20, width: Self.sheet.width, height: 20).dictionaryRepresentation,
             ]
         }
-        context.setOutline([kCGPDFOutlineChildren: children] as CFDictionary)
+        CGPDFContextSetOutline(context, [kCGPDFOutlineChildren: children] as CFDictionary)
     }
 
     // MARK: Text
@@ -125,7 +125,7 @@ nonisolated struct PDFExport {
 
     /// Draws one line. Copying and searching find the real letters, because the glyphs of stacked letters do not tell them.
     private func draw(_ runs: [Run], x: Double, y: Double, size: Double) {
-        context.beginPDFTag(.span, properties: [kCGPDFTagPropertyActualText: runs.map(\.text).joined()] as CFDictionary)
+        CGPDFContextBeginTag(context, .span, [CGPDFTagProperty.actualText: runs.map(\.text).joined()] as CFDictionary)
         var x = x
         for run in runs {
             let (line, face) = line(run, size)
@@ -140,7 +140,7 @@ nonisolated struct PDFExport {
             context.restoreGState()
             x += CTLineGetTypographicBounds(line, nil, nil, nil)
         }
-        context.endPDFTag()
+        CGPDFContextEndTag(context)
     }
 
     /// Breaks one line of text: at a space if there is one near the end, else between syllables.
