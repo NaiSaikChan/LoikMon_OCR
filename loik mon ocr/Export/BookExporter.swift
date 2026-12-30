@@ -7,6 +7,7 @@ struct BookExporter {
 
     let document: BookDocument
     let images: PageImages
+    let font: ExportFont
 
     func write(_ keys: [PageKey], as format: ExportFormat, startsPages: Bool, to url: URL) async throws {
         let pages = keys.compactMap { key -> ExportBook.Page? in
@@ -17,6 +18,7 @@ struct BookExporter {
         var book = ExportBook(title: document.title, pages: pages)
         guard !book.pages.isEmpty else { throw Problem.noText }
         (book.author, book.language, book.year, book.startsPages) = (details.author, details.language, details.year, startsPages)
+        book.font = font
         if format != .text { book.cover = try? await cover(details.cover) }
         try await Self.write(book, as: format, to: url)
     }

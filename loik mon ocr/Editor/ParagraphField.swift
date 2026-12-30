@@ -5,6 +5,7 @@ import SwiftUI
 struct ParagraphField: NSViewRepresentable {
     let text: String
     let label: String
+    let font: String
     let size: Double
     var isHeading = false
     var isEditable = true
@@ -29,8 +30,8 @@ struct ParagraphField: NSViewRepresentable {
         view.onFocus = onFocus
         view.isEditable = isEditable
         view.setAccessibilityLabel(label)
-        let looksDifferent = view.fontSize != size || view.isHeading != isHeading
-        (view.fontSize, view.isHeading) = (size, isHeading)
+        let looksDifferent = view.fontFamily != font || view.fontSize != size || view.isHeading != isHeading
+        (view.fontFamily, view.fontSize, view.isHeading) = (font, size, isHeading)
         // While a letter is being composed the text must stay as it is.
         if (looksDifferent || view.markup != text) && !view.hasMarkedText() {
             view.show(text)

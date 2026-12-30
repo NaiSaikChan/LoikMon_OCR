@@ -3,13 +3,22 @@ import MonCore
 
 /// The text of one paragraph or cell. Bold and italic are the only styles, and they come from the marks in the text.
 ///
-/// Pyidaungsu has no bold or italic letters, so they are drawn: bold with a thin line around the letters, italic slanted.
+/// Most Mon fonts have no bold or italic letters. They are drawn then: bold with a thin line around the letters, italic slanted.
 final class ParagraphTextView: NSTextView {
     /// The styles that a letter has.
     static let boldKey = NSAttributedString.Key("com.loikmon.bold"), italicKey = NSAttributedString.Key("com.loikmon.italic")
 
-    var fontSize = 18.0
-    var isHeading = false
+    var fontFamily = BundledFont.pyidaungsu.family {
+        didSet { if fontFamily != oldValue { faces = [:] } }
+    }
+    var fontSize = 18.0 {
+        didSet { if fontSize != oldValue { faces = [:] } }
+    }
+    var isHeading = false {
+        didSet { if isHeading != oldValue { faces = [:] } }
+    }
+    /// The faces that were used: 1 is bold, 2 italic.
+    private var faces: [Int: MonFont.Face] = [:]
     /// The text with its marks, as it was last shown or typed.
     private(set) var markup = ""
     var onFocus: (() -> Void)?
@@ -48,12 +57,12 @@ final class ParagraphTextView: NSTextView {
     }
 
     private func attributes(bold: Bool, italic: Bool) -> [NSAttributedString.Key: Any] {
-        let size = isHeading ? fontSize * 1.25 : fontSize
-        var out: [NSAttributedString.Key: Any] = [
-            .font: NSFont(name: ExportFonts.family, size: size) ?? .systemFont(ofSize: size), .foregroundColor: NSColor.textColor, .paragraphStyle: paragraphStyle,
-        ]
-        if bold || isHeading { out[.strokeWidth] = -3 }
-        if italic { out[.obliqueness] = 0.2 }
+        let isBold = bold || isHeading, number = (isBold ? 1 : 0) + (italic ? 2 : 0)
+        let face = faces[number] ?? MonFont(family: fontFamily).face(size: isHeading ? fontSize * 1.25 : fontSize, bold: isBold, italic: italic)
+        faces[number] = face
+        var out: [NSAttributedString.Key: Any] = [.font: face.font as NSFont, .foregroundColor: NSColor.textColor, .paragraphStyle: paragraphStyle]
+        if face.isStroked { out[.strokeWidth] = -3 }
+        if face.isSlanted { out[.obliqueness] = 0.2 }
         if bold { out[Self.boldKey] = true }
         if italic { out[Self.italicKey] = true }
         return out

@@ -12,6 +12,9 @@ struct ExportView: View {
     @Environment(\.words) private var words
     @AppStorage("exportFormat") private var format = ExportFormat.word
     @AppStorage("exportStartsPages") private var startsPages = false
+    /// Empty as long as it is the font of the screen.
+    @AppStorage("exportFont") private var chosenFont = ""
+    @State private var font = BundledFont.pyidaungsu.family
     @State private var book = BookDetails()
     @State private var scope = Scope.all
     @State private var fileName = ""
@@ -56,6 +59,7 @@ struct ExportView: View {
             book = document.info.book
             if book.title.isEmpty { book.title = document.info.title }
             fileName = document.title
+            font = chosenFont.isEmpty ? model.textFont : chosenFont
         }
         .onDisappear { model.library.setBook(tidy, of: document) }
     }
@@ -85,6 +89,10 @@ struct ExportView: View {
                 TextField(words[.year], text: $book.year, prompt: Text(words[.yearHint]))
                 if hasBadYear { Text(words[.yearWrong]).appFont(.callout).foregroundStyle(.red) }
             }
+            if format != .text {
+                FontPicker(family: $font).onChange(of: font) { chosenFont = font == model.textFont ? "" : font }
+                if let fontNote { Text(words[fontNote]).appFont(.callout).foregroundStyle(.gold) }
+            }
             Picker(words[.whichPages], selection: $scope) {
                 Text(words[.exportAll, document.readCount]).tag(Scope.all)
                 if document.checkedCount > 0 { Text(words[.exportChecked, document.checkedCount]).tag(Scope.checked) }
@@ -97,6 +105,13 @@ struct ExportView: View {
         .scrollDisabled(true)
         .fixedSize(horizontal: false, vertical: true)
         .background(.background, in: .rect(cornerRadius: 12))
+    }
+
+    /// What the user should know about the font. A PDF has the letters inside, whatever the font is.
+    private var fontNote: Word? {
+        let export = MonFont(family: font).forExport
+        if !export.hasMon { return .fontNoMon }
+        return export.file == nil && format != .pdf ? .fontNotInside : nil
     }
 
     private var footer: some View {
@@ -148,7 +163,7 @@ struct ExportView: View {
         (saved, problem, isMaking) = (nil, nil, true)
         Task {
             do {
-                try await BookExporter(document: document, images: model.images).write(keys, as: format, startsPages: startsPages, to: url)
+                try await BookExporter(document: document, images: model.images, font: MonFont(family: font).forExport).write(keys, as: format, startsPages: startsPages, to: url)
                 saved = url
             } catch BookExporter.Problem.noText {
                 problem = words[.noText]

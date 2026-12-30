@@ -75,8 +75,9 @@ public enum WordExport {
     }
 
     public static func data(_ book: ExportBook) throws -> Data {
-        let key = UUID(), escaped = ExportBook.escaped
-        let fonts = ["ascii", "hAnsi", "eastAsia", "cs"].map { " w:\($0)=\"\(ExportFonts.family)\"" }.joined()
+        let escaped = ExportBook.escaped, name = escaped(book.font.family), monName = escaped(book.font.monFamily)
+        let embedded = book.font.embeddedForScripts.map { (font: $0, key: UUID()) }
+        let fonts = " w:ascii=\"\(name)\" w:hAnsi=\"\(name)\" w:eastAsia=\"\(monName)\" w:cs=\"\(monName)\""
         let document = "\(head)<w:document \(word)><w:body>\(body(book))<w:sectPr><w:footerReference w:type=\"default\" r:id=\"rId4\"/>"
             + "<w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1304\" w:right=\"1304\" w:bottom=\"1304\" w:left=\"1304\" "
             + "w:header=\"708\" w:footer=\"708\" w:gutter=\"0\"/>\(book.cover == nil ? "" : "<w:pgNumType w:start=\"0\"/><w:titlePg/>")"
@@ -91,8 +92,10 @@ public enum WordExport {
         let footer = "\(head)<w:ftr \(word)><w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r>"
             + "<w:instrText xml:space=\"preserve\"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r>"
             + "<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:p></w:ftr>"
-        let fontTable = "\(head)<w:fonts \(word)><w:font w:name=\"\(ExportFonts.family)\"><w:charset w:val=\"00\"/><w:family w:val=\"auto\"/>"
-            + "<w:pitch w:val=\"variable\"/><w:embedRegular r:id=\"rId1\" w:fontKey=\"{\(key.uuidString)}\"/></w:font></w:fonts>"
+        let fontTable = "\(head)<w:fonts \(word)>" + embedded.enumerated().map {
+            "<w:font w:name=\"\(escaped($1.font.family))\"><w:charset w:val=\"00\"/><w:family w:val=\"auto\"/><w:pitch w:val=\"variable\"/>"
+                + "<w:embedRegular r:id=\"rId\($0 + 1)\" w:fontKey=\"{\($1.key.uuidString)}\"/></w:font>"
+        }.joined() + "</w:fonts>"
         let kind = "application/vnd.openxmlformats-officedocument.wordprocessingml."
         let parts = [("document", "document.main"), ("styles", "styles"), ("settings", "settings"), ("fontTable", "fontTable"), ("footer1", "footer")]
         let types = "\(head)<Types xmlns=\"\(package)/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>"
@@ -129,8 +132,10 @@ public enum WordExport {
         zip.add("word/footer1.xml", footer)
         zip.add("word/_rels/document.xml.rels", relations(links))
         if let cover = book.cover { zip.add("word/media/cover.jpg", cover.jpeg) }
-        zip.add("word/_rels/fontTable.xml.rels", relations([("\(office)/relationships/font", "fonts/font1.odttf")]))
-        zip.add("word/fonts/font1.odttf", hidden(font: try Data(contentsOf: ExportFonts.main), key: key))
+        zip.add("word/_rels/fontTable.xml.rels", relations(embedded.indices.map { ("\(office)/relationships/font", "fonts/font\($0 + 1).odttf") }))
+        for (i, item) in embedded.enumerated() {
+            zip.add("word/fonts/font\(i + 1).odttf", hidden(font: try Data(contentsOf: item.font.file), key: item.key))
+        }
         return zip.finished()
     }
 }

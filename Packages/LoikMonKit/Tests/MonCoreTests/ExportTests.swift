@@ -33,6 +33,23 @@ struct ExportTests {
         }
     }
 
+    @Test("Every font of the app can be used, and Mon letters always have one")
+    func fonts() throws {
+        let latin = ExportFont(family: "Times \"X\"", file: nil, hasMon: false), local = ExportFont(family: "Mon Y", file: nil, hasMon: true)
+        #expect(latin.monFamily == "Pyidaungsu" && latin.embeddedForScripts.map(\.family) == ["Pyidaungsu"])
+        #expect(local.monFamily == "Mon Y" && local.embeddedForScripts.isEmpty && local.embeddedAsList.map(\.family) == ["Pyidaungsu"])
+        for (name, font) in BundledFont.allCases.map({ ($0.rawValue, ExportFont($0)) }) + [("latin", latin)] {
+            var book = book
+            book.font = font
+            let word = try WordExport.data(book), epub = try EPUBExport.data(book)
+            #expect(word.range(of: Data("fonts/font1.odttf".utf8)) != nil && epub.range(of: Data("OEBPS/font1.ttf".utf8)) != nil)
+            if let folder = ProcessInfo.processInfo.environment["LOIKMON_EXPORT"] {
+                try word.write(to: URL(filePath: folder).appending(path: "\(name).docx"))
+                try epub.write(to: URL(filePath: folder).appending(path: "\(name).epub"))
+            }
+        }
+    }
+
     @Test("The font in a Word file is hidden with its key")
     func hiddenFont() throws {
         let key = try #require(UUID(uuidString: "00010203-0405-0607-0809-0A0B0C0D0E0F"))

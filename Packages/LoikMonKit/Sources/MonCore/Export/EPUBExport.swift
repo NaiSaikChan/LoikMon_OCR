@@ -75,16 +75,22 @@ public enum EPUBExport {
             items = "<item id=\"cover\" href=\"cover.jpg\" media-type=\"image/jpeg\" properties=\"cover-image\"/>"
         }
         items += texts.enumerated().map { "<item id=\"t\($0)\" href=\"\($1.file)\" media-type=\"application/xhtml+xml\"/>" }.joined()
+        let fonts = book.font.embeddedAsList.enumerated().map { (name: "font\($0 + 1).\($1.file.pathExtension.lowercased())", font: $1) }
+        let fontItems = fonts.enumerated().map {
+            "<item id=\"font\($0 + 1)\" href=\"\($1.name)\" media-type=\"font/\($1.font.file.pathExtension.lowercased())\"/>"
+        }.joined()
+        let quoted = { (family: String) in "\"\(family.replacing("\\", with: "").replacing("\"", with: ""))\"" }
+        let families = ([book.font.family] + fonts.map(\.font.family).filter { $0 != book.font.family }).map(quoted).joined(separator: ", ")
         let opf = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"id\" "
             + "xml:lang=\"\(language)\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:identifier id=\"id\">\(id)</dc:identifier>"
             + "<dc:title>\(title)</dc:title><dc:language>\(language)</dc:language>\(about)<meta property=\"dcterms:modified\">\(ExportBook.time)</meta></metadata>"
             + "<manifest><item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>"
             + "<item id=\"ncx\" href=\"toc.ncx\" media-type=\"application/x-dtbncx+xml\"/><item id=\"css\" href=\"style.css\" media-type=\"text/css\"/>"
-            + "<item id=\"font\" href=\"font.ttf\" media-type=\"font/ttf\"/>\(items)</manifest><spine toc=\"ncx\">"
+            + "\(fontItems)\(items)</manifest><spine toc=\"ncx\">"
             + texts.indices.map { "<itemref idref=\"t\($0)\"/>" }.joined() + "</spine></package>"
         let css = """
-            @font-face { font-family: "\(ExportFonts.family)"; src: url(font.ttf); }
-            body { font-family: "\(ExportFonts.family)", "Padauk", serif; line-height: 1.8; }
+            \(fonts.map { "@font-face { font-family: \(quoted($0.font.family)); src: url(\($0.name)); }" }.joined(separator: "\n"))
+            body { font-family: \(families), "Padauk", serif; line-height: 1.8; }
             p { margin: 0 0 0.8em; }
             h1, h2 { font-size: 1.3em; font-weight: normal; line-height: 1.7; margin: 1.2em 0 0.6em; page-break-after: avoid; }
             .cover { text-align: center; }
@@ -103,7 +109,7 @@ public enum EPUBExport {
         zip.add("OEBPS/nav.xhtml", nav)
         zip.add("OEBPS/toc.ncx", ncx)
         zip.add("OEBPS/style.css", css)
-        zip.add("OEBPS/font.ttf", try Data(contentsOf: ExportFonts.main))
+        for font in fonts { zip.add("OEBPS/\(font.name)", try Data(contentsOf: font.font.file)) }
         if let cover = book.cover { zip.add("OEBPS/cover.jpg", cover.jpeg) }
         for text in texts { zip.add("OEBPS/\(text.file)", text.data) }
         return zip.finished()

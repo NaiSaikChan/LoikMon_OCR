@@ -3,12 +3,12 @@ import Foundation
 import MonCore
 import SwiftUI
 
-/// Pyidaungsu, which has all Mon letters. It comes with the app, because macOS fonts do not stack all of them correctly.
+/// The font of buttons and menus: Pyidaungsu, which has all Mon letters. The text of books has a font of its own, see `MonFont`.
 enum AppFont {
-    static let family = ExportFonts.family
+    static let family = BundledFont.pyidaungsu.family
 
     static func register() {
-        CTFontManagerRegisterFontURLs([ExportFonts.main, ExportFonts.spare, ExportFonts.spareBold] as CFArray, .process, true, nil)
+        CTFontManagerRegisterFontURLs(BundledFont.files as CFArray, .process, true, nil)
     }
 
     /// The size of a text style on macOS, a little larger: Mon letters have signs above and below.

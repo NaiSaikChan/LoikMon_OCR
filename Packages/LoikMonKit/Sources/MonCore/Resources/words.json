@@ -440,6 +440,30 @@
   "en": "Fit width",
   "my": "အကျယ်အတိုင်း ပြရန်"
  },
+ "font": {
+  "en": "Font",
+  "my": "ဖောင့်"
+ },
+ "fontNoMon": {
+  "en": "This font has no Mon letters. They are shown in Pyidaungsu.",
+  "my": "ဒီဖောင့်မှာ မွန်စာလုံး မပါပါ။ မွန်စာလုံးများကို Pyidaungsu ဖြင့် ပြမည်။"
+ },
+ "fontNotInside": {
+  "en": "This font cannot be put into the file. Whoever opens the file needs it too.",
+  "my": "ဒီဖောင့်ကို ဖိုင်ထဲ ထည့်၍မရပါ။ ဖိုင်ဖွင့်မည့်သူ၏ စက်ထဲတွင်လည်း ဒီဖောင့် ရှိရမည်။"
+ },
+ "fontsOfApp": {
+  "en": "In the app",
+  "my": "App ထဲပါ ဖောင့်များ"
+ },
+ "fontsOfMac": {
+  "en": "On this Mac, with Mon letters",
+  "my": "ဒီ Mac ထဲက မွန်စာပါသော ဖောင့်များ"
+ },
+ "fontsOther": {
+  "en": "Other fonts on this Mac",
+  "my": "ဒီ Mac ထဲက အခြားဖောင့်များ"
+ },
  "format": {
   "en": "File type",
   "my": "ဖိုင်အမျိုးအစား",

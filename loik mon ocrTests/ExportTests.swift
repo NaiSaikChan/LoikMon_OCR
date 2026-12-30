@@ -12,7 +12,7 @@ struct ExportTests {
         var book = ExportBook(
             title: "လိက်မန်",
             pages: [
-                .init(name: "1", blocks: [TextBlock(text: "ကဏ္ဍ မွဲ", place: Placement(label: "SectionHeader")), TextBlock(text: long)]),
+                .init(name: "1", blocks: [TextBlock(text: "ကဏ္ဍ မွဲ", place: Placement(label: "Section-Header")), TextBlock(text: long)]),
                 .init(name: "2", blocks: [TextBlock(text: TextTable.text(of: [["က", "ka"], ["ခ", "kha"]])), TextBlock(text: "plain <b>bold</b> <i>slanted</i> end")]),
             ])
         (book.author, book.startsPages) = ("နာဲ", true)

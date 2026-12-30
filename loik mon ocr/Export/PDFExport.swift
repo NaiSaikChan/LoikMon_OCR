@@ -7,7 +7,7 @@ import MonCore
 /// A PDF that can be searched and copied. CoreText stacks the Mon letters, and the letters go into the file.
 nonisolated struct PDFExport {
     private static let sheet = CGRect(x: 0, y: 0, width: 595.28, height: 841.89)  // A4 in points
-    private static let margin = 62.0, textSize = 12.0, headingSize = 16.0, leading = 1.95, padding = 4.0
+    private static let margin = 62.0, textSize = 12.0, headingSize = 16.0, numberSize = 9.0, leading = 1.95, padding = 4.0
     private static let closing = Set("၊။,.!?:;)]}”’\"'"), opening = Set("([{“‘")
     private static var room: Double { sheet.width - 2 * margin }
 
@@ -16,6 +16,12 @@ nonisolated struct PDFExport {
         var text: String
         var bold: Bool
         var italic: Bool
+    }
+
+    private struct Style: Hashable {
+        let size: Double
+        let bold: Bool
+        let italic: Bool
     }
 
     private struct Heading {
@@ -31,7 +37,7 @@ nonisolated struct PDFExport {
     private var isOpen = false
     private var headings: [Heading] = []
     private let hasCover: Bool
-    private let fonts: [Double: CTFont]
+    private var faces: [Style: MonFont.Face] = [:]
 
     static func data(_ book: ExportBook) throws -> Data {
         guard var writer = PDFExport(book) else { throw CocoaError(.fileWriteUnknown) }
@@ -44,17 +50,14 @@ nonisolated struct PDFExport {
         var box = Self.sheet
         var about: [CFString: Any] = [kCGPDFContextTitle: ExportBook.clean(book.title), kCGPDFContextCreator: "Loik Mon OCR"]
         if !book.author.isEmpty { about[kCGPDFContextAuthor] = ExportBook.clean(book.author) }
-        guard let consumer = CGDataConsumer(data: output), let context = CGContext(consumer: consumer, mediaBox: &box, about as CFDictionary),
-            let main = Self.font(ExportFonts.main), let spare = Self.font(ExportFonts.spare)
-        else { return nil }
+        guard let consumer = CGDataConsumer(data: output), let context = CGContext(consumer: consumer, mediaBox: &box, about as CFDictionary) else { return nil }
         (self.output, self.context, hasCover) = (output, context, book.cover != nil)
-        // Padauk has the few letters that Pyidaungsu lacks.
-        let next = CTFontDescriptorCreateWithAttributes([kCTFontCascadeListAttribute: [spare]] as CFDictionary)
-        fonts = Dictionary(uniqueKeysWithValues: [Self.textSize, Self.headingSize, 9].map { ($0, CTFontCreateWithFontDescriptor(CTFontDescriptorCreateCopyWithAttributes(main, CTFontDescriptorCopyAttributes(next)), $0, nil)) })
-    }
-
-    private static func font(_ url: URL) -> CTFontDescriptor? {
-        (CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor])?.first
+        let font = MonFont(family: book.font.family)
+        for size in [Self.textSize, Self.headingSize, Self.numberSize] {
+            for bold in [false, true] {
+                for italic in [false, true] { faces[Style(size: size, bold: bold, italic: italic)] = font.face(size: size, bold: bold, italic: italic) }
+            }
+        }
     }
 
     // MARK: Pages
@@ -81,8 +84,8 @@ nonisolated struct PDFExport {
 
     private mutating func endPage() {
         guard isOpen else { return }
-        let number = [Run(text: String(pageCount), bold: false, italic: false)]
-        draw(number, x: (Self.sheet.width - width(number, 9)) / 2, y: 32, size: 9)
+        let number = String(pageCount)
+        draw([Run(text: number, bold: false, italic: false)], x: (Self.sheet.width - width(number, Self.numberSize)) / 2, y: 32, size: Self.numberSize)
         context.endPDFPage()
         isOpen = false
     }
@@ -110,26 +113,25 @@ nonisolated struct PDFExport {
 
     // MARK: Text
 
-    private func line(_ runs: [Run], _ size: Double) -> CTLine {
-        let text = NSMutableAttributedString()
-        for run in runs {
-            text.append(NSAttributedString(string: run.text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): fonts[size]!]))
-        }
-        return CTLineCreateWithAttributedString(text)
+    private func line(_ run: Run, _ size: Double) -> (line: CTLine, face: MonFont.Face) {
+        let face = faces[Style(size: size, bold: run.bold, italic: run.italic)]!
+        let text = NSAttributedString(string: run.text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): face.font])
+        return (CTLineCreateWithAttributedString(text), face)
     }
 
-    private func width(_ runs: [Run], _ size: Double) -> Double { CTLineGetTypographicBounds(line(runs, size), nil, nil, nil) }
-    private func width(_ text: String, _ size: Double) -> Double { width([Run(text: text, bold: false, italic: false)], size) }
+    private func width(_ text: String, _ size: Double) -> Double {
+        CTLineGetTypographicBounds(line(Run(text: text, bold: false, italic: false), size).line, nil, nil, nil)
+    }
 
     /// Draws one line. Copying and searching find the real letters, because the glyphs of stacked letters do not tell them.
     private func draw(_ runs: [Run], x: Double, y: Double, size: Double) {
         CGPDFContextBeginTag(context, .span, [CGPDFTagProperty.actualText: runs.map(\.text).joined()] as CFDictionary)
         var x = x
         for run in runs {
-            let line = line([run], size)
+            let (line, face) = line(run, size)
             context.saveGState()
-            context.textMatrix = CGAffineTransform(a: 1, b: 0, c: run.italic ? 0.2 : 0, d: 1, tx: 0, ty: 0)
-            if run.bold {
+            context.textMatrix = CGAffineTransform(a: 1, b: 0, c: face.isSlanted ? 0.2 : 0, d: 1, tx: 0, ty: 0)
+            if face.isStroked {
                 context.setTextDrawingMode(.fillStroke)
                 context.setLineWidth(0.03 * size)
             }
