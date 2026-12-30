@@ -175,7 +175,7 @@ public final class Library {
 
     func storeLayout(_ blocks: [LayoutBlock], _ key: PageKey, of document: BookDocument) {
         guard contains(document), var page = document.pages[key] else { return }
-        page.layout = blocks
+        page.setLayout(blocks)
         save(page, key, of: document)
     }
 
@@ -191,15 +191,15 @@ public final class Library {
         if let old, old.status == .read || old.status == .drawn || old.again != nil { return }
         var page = Page(status: .drawn)
         page.record.turn = document.file(key.file)?.turns[key.page] ?? 0
-        (page.text, page.places) = (old?.text ?? "", old?.places)
+        (page.text, page.places, page.pictures) = (old?.text ?? "", old?.places, old?.pictures)
         save(page, key, of: document)
     }
 
     /// The user's corrections.
     public func saveBlocks(_ blocks: [TextBlock], isCleared: Bool, _ key: PageKey, of document: BookDocument) {
         guard contains(document), var page = document.pages[key], page.again == nil else { return }
-        page.setBlocks(blocks)
         page.isCleared = isCleared
+        page.setBlocks(blocks)
         guard page != document.pages[key] else { return }
         save(page, key, of: document)
     }
@@ -213,7 +213,7 @@ public final class Library {
     /// Back to what was read.
     public func restore(_ key: PageKey, of document: BookDocument) {
         guard var page = document.pages[key], page.again == nil else { return }
-        (page.text, page.places, page.isChecked, page.isCleared) = (page.read, nil, false, false)
+        (page.text, page.places, page.pictures, page.isChecked, page.isCleared) = (page.read, nil, nil, false, false)
         save(page, key, of: document)
     }
 

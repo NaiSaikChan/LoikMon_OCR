@@ -5,9 +5,11 @@ public struct ExportBook: Sendable {
     public struct Page: Sendable {
         /// Such as "12".
         public let name: String
-        public let blocks: [TextBlock]
+        public let parts: [ExportPart]
 
-        public init(name: String, blocks: [TextBlock]) { (self.name, self.blocks) = (name, blocks) }
+        public init(name: String, blocks: [TextBlock], pictures: [PageBox: ExportPicture] = [:]) {
+            (self.name, parts) = (name, ExportPart.parts(of: blocks, pictures: pictures))
+        }
     }
 
     public var title: String
@@ -15,7 +17,7 @@ public struct ExportBook: Sendable {
     public var language = BookDetails.Language.mon
     public var year = ""
     public var font = ExportFont(.pyidaungsu)
-    /// Only the pages that have text.
+    /// Only the pages that have text or pictures.
     public let pages: [Page]
     /// Whether each scanned page starts a new page.
     public var startsPages = false
@@ -23,7 +25,7 @@ public struct ExportBook: Sendable {
     public var cover: (jpeg: Data, width: Int, height: Int)?
 
     public init(title: String, pages: [Page]) {
-        (self.title, self.pages) = (title, pages.filter { !$0.blocks.isEmpty })
+        (self.title, self.pages) = (title, pages.filter { !$0.parts.isEmpty })
     }
 
     /// Width and height of the cover when it is as large as this space allows.

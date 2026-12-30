@@ -29,6 +29,24 @@ struct ExportTests {
         #expect(document.page(at: 2)?.string?.contains("bold") == true)
     }
 
+    @Test("Pictures are in the PDF, and one that does not fit goes to the next page")
+    func pictures() throws {
+        let image = NSImage(size: CGSize(width: 60, height: 90), flipped: false) { NSColor.blue.setFill(); $0.fill(); return true }
+        let bitmap = try #require(image.tiffRepresentation.flatMap(NSBitmapImageRep.init))
+        let jpeg = try #require(bitmap.representation(using: .jpeg, properties: [:]))
+        let boxes = [PageBox(100, 100, 700, 600), PageBox(100, 610, 700, 990)]
+        let picture = ExportPicture(jpeg: jpeg, width: bitmap.pixelsWide, height: bitmap.pixelsHigh, share: 0.6)
+        let blocks = [TextBlock(text: "text"), TextBlock(picture: boxes[0]), TextBlock(picture: boxes[1])]
+        let page = ExportBook.Page(name: "1", blocks: blocks, pictures: [boxes[0]: picture, boxes[1]: picture])
+        let document = try #require(PDFDocument(data: PDFExport.data(ExportBook(title: "p", pages: [page]))))
+        #expect(document.pageCount == 2)
+        for i in 0..<2 {
+            let shown = try #require(document.page(at: i)?.thumbnail(of: CGSize(width: 300, height: 424), for: .mediaBox).tiffRepresentation.flatMap(NSBitmapImageRep.init))
+            let color = try #require(shown.colorAt(x: shown.pixelsWide / 2, y: shown.pixelsHigh / 3)?.usingColorSpace(.deviceRGB))
+            #expect(color.blueComponent > 0.7 && color.redComponent < 0.5)
+        }
+    }
+
     @Test("Lines do not run out of the page")
     func width() throws {
         let document = try #require(PDFDocument(data: PDFExport.data(book())))

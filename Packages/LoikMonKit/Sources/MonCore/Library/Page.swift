@@ -40,6 +40,8 @@ public struct Page: Codable, Equatable, Sendable {
     public var text = ""
     /// The place of each paragraph, once the user has changed something.
     public var places: [Placement]?
+    /// The pictures, once the user has moved, added or removed one. Nil: those that the model saw.
+    public var pictures: [PictureMark]?
     /// The blocks that the model saw. Nil until it was asked.
     public var layout: [LayoutBlock]?
     public var isChecked = false
@@ -51,10 +53,48 @@ public struct Page: Codable, Equatable, Sendable {
 
     public init(status: Status) { self.status = status }
 
-    public var isEdited: Bool { text != read }
+    public var isEdited: Bool { text != read || pictures != nil || isCleared }
 
-    /// The paragraphs, each with its place in the picture.
+    /// The paragraphs and pictures in the order of reading, each with its place on the page.
     public var blocks: [TextBlock] {
+        let paragraphs = paragraphs
+        var out: [TextBlock] = [], marks = (pictures ?? foundPictures(among: paragraphs))[...]
+        for i in 0...paragraphs.count {
+            while let mark = marks.first, mark.paragraphs <= i || i == paragraphs.count {
+                out.append(TextBlock(picture: mark.box))
+                marks.removeFirst()
+            }
+            if i < paragraphs.count { out.append(paragraphs[i]) }
+        }
+        return out
+    }
+
+    /// The model lists pictures among the blocks with text, so each one goes after the paragraphs of the blocks before it.
+    private func foundPictures(among paragraphs: [TextBlock]) -> [PictureMark] {
+        guard !isCleared, let layout else { return [] }
+        return PageLayout.pictures(in: layout).map { picture in
+            func paragraph(_ blocks: ArraySlice<LayoutBlock>, last: Bool) -> Int? {
+                let boxes = Set(blocks.filter(\.hasText).map(\.box))
+                let isThere = { (block: TextBlock) in block.place.boxes.contains(where: boxes.contains) }
+                return last ? paragraphs.lastIndex(where: isThere) : paragraphs.firstIndex(where: isThere)
+            }
+            let before = paragraph(layout[..<picture.index], last: true).map { $0 + 1 }
+            let after = paragraph(layout[(picture.index + 1)...], last: false)
+            let isFirst = !layout[..<picture.index].contains(where: \.hasText)
+            return PictureMark(box: picture.box, paragraphs: before ?? after ?? (isFirst ? 0 : paragraphs.count))
+        }
+        .sorted { $0.paragraphs < $1.paragraphs }  // keeps the order of equal ones
+    }
+
+    private static func marks(in blocks: [TextBlock]) -> [PictureMark] {
+        var count = 0, out: [PictureMark] = []
+        for block in blocks {
+            if block.isPicture { out.append(PictureMark(box: block.place.boxes[0], paragraphs: count)) } else { count += 1 }
+        }
+        return out
+    }
+
+    private var paragraphs: [TextBlock] {
         let texts = ModelAnswer.paragraphs(of: text)
         if let places, places.count == texts.count, isCleared || places.contains(where: { !$0.boxes.isEmpty }) {
             return zip(texts, places).map { TextBlock(text: $0, place: $1) }
@@ -71,14 +111,31 @@ public struct Page: Codable, Equatable, Sendable {
     /// Blocks that the model saw, but that no paragraph belongs to.
     public func blocksWithoutText(besides blocks: [TextBlock]) -> [LayoutBlock] {
         guard status == .read, !isCleared else { return [] }
-        let used = blocks.flatMap(\.place.boxes)
+        let used = blocks.filter { !$0.isPicture }.flatMap(\.place.boxes)
         return (layout ?? []).filter { block in block.hasText && !used.contains { block.box.share(in: $0) >= 0.5 } }
     }
 
     /// Takes over the user's text as typed. The spelling rules were applied when the page was read.
     public mutating func setBlocks(_ blocks: [TextBlock]) {
-        let parts = blocks.flatMap { block in ModelAnswer.paragraphs(of: block.text.composed).map { ($0, block.place) } }
-        text = parts.map(\.0).joined(separator: "\n\n")
-        places = parts.map(\.1)
+        let parts = blocks.flatMap { block in
+            block.isPicture ? [block] : ModelAnswer.paragraphs(of: block.text.composed).map { TextBlock(text: $0, place: block.place) }
+        }
+        let texts = parts.filter { !$0.isPicture }
+        text = texts.map(\.text).joined(separator: "\n\n")
+        places = texts.map(\.place)
+        // Unchanged pictures stay nil: those of a page without a layout are still to be found.
+        pictures = nil
+        let marks = Self.marks(in: parts)
+        if marks != foundPictures(among: paragraphs) { pictures = marks }
+    }
+
+    /// Takes over what the model saw. Pictures that the user has already drawn stay.
+    mutating func setLayout(_ blocks: [LayoutBlock]) {
+        let own = isCleared ? nil : pictures
+        layout = blocks
+        guard let own else { return }
+        pictures = nil
+        let found = foundPictures(among: paragraphs).filter { new in !own.contains { new.box.share(in: $0.box) > 0.5 || $0.box.share(in: new.box) > 0.5 } }
+        pictures = (own + found).sorted { $0.paragraphs < $1.paragraphs }
     }
 }

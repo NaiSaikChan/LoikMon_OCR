@@ -42,8 +42,8 @@ struct SheetPane: View {
                     }
                     .onEnded { _ in zoomAtStart = nil })
             .overlay(alignment: .bottom) {
-                if navigator.isDrawing {
-                    Text(words[.drawHint])
+                if let tool = navigator.tool {
+                    Text(words[tool == .text ? .drawHint : .addPictureHint])
                         .appFont(.callout)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 9)
@@ -54,7 +54,7 @@ struct SheetPane: View {
             }
         }
         .task(id: what, load)
-        .onExitCommand { navigator.isDrawing = false }
+        .onExitCommand { navigator.tool = nil }
     }
 
     @ViewBuilder private func sheet(width: Double) -> some View {

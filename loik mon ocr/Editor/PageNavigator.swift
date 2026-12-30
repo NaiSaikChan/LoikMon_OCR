@@ -9,7 +9,8 @@ final class PageNavigator {
     private let session: EditingSession
 
     private(set) var key: PageKey?
-    var isDrawing = false
+    /// Set while the user marks something on the page.
+    var tool: MarkingTool?
     var showsBlocks = true
     /// 1 is as wide as the space.
     var zoom = 1.0
@@ -27,11 +28,20 @@ final class PageNavigator {
     var editor: PageEditor? { key.map { session.editor(for: $0, of: document) } }
     var canCheck: Bool { key.flatMap { document.pages[$0] }.map { $0.again == nil && $0.status != .failed } ?? false }
 
+    var isDrawing: Bool {
+        get { tool == .text }
+        set { tool = newValue ? .text : nil }
+    }
+    var isAddingPicture: Bool {
+        get { tool == .picture }
+        set { tool = newValue ? .picture : nil }
+    }
+
     func go(to new: PageKey) {
         guard new != key, document.keys.contains(new) else { return }
         editor?.saveNow()
         key = new
-        isDrawing = false
+        tool = nil
     }
 
     func step(by step: Int) {

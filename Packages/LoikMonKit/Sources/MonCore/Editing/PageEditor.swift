@@ -13,7 +13,7 @@ public final class PageEditor {
 
     /// Something to tell the user after a change.
     public enum Notice: Equatable, Sendable {
-        case nothingInBlock, doubtfulBlock, replacedBlocks(Int), removed, cleared, blockFailed(String), memoryFull, noModel
+        case nothingInBlock, doubtfulBlock, replacedBlocks(Int), removed, pictureRemoved, cleared, blockFailed(String), memoryFull, noModel
     }
 
     private struct Snapshot { var blocks: [EditorBlock], free: [LayoutBlock], isCleared: Bool, selection: EditorBlock.ID? }
@@ -38,6 +38,7 @@ public final class PageEditor {
     @ObservationIgnored private var lastTyped: (id: EditorBlock.ID, at: Date)?
     @ObservationIgnored private var saving: Task<Void, Never>?
     @ObservationIgnored private var seen: Page?
+    @ObservationIgnored private var seenLayout: [LayoutBlock]?
     private let library: Library
     private let reading: ReadingService
 
@@ -56,23 +57,67 @@ public final class PageEditor {
     // MARK: The page in the library
 
     private func reload() {
-        seen = page
+        (seen, seenLayout) = (page, page?.layout)
         (past, future, lastTyped) = ([], [], nil)
-        blocks = (page?.blocks ?? []).map { EditorBlock($0) }
-        if blocks.isEmpty, let status = page?.status, status != .failed { blocks = [EditorBlock()] }
+        blocks = page.map(Self.blocks) ?? []
         isCleared = page?.isCleared ?? false
         free = page?.blocksWithoutText(besides: blocks.map(\.content)) ?? []
         (selection, cursor) = (nil, nil)
+    }
+
+    /// There is always a paragraph to type in, also on a page that has only pictures.
+    private static func blocks(of page: Page) -> [EditorBlock] {
+        let blocks = page.blocks.map { EditorBlock($0) }
+        return page.status == .failed ? blocks : withParagraph(blocks)
+    }
+
+    private static func withParagraph(_ blocks: [EditorBlock]) -> [EditorBlock] {
+        blocks.contains { !$0.content.isPicture } ? blocks : blocks + [EditorBlock()]
+    }
+
+    /// The model found the pictures of the page. They also go into the older states, or undoing would remove them.
+    private func takePictures() {
+        guard let page, page.layout != seenLayout else { return }
+        seenLayout = page.layout
+        let fresh = page.blocks
+        for (i, picture) in fresh.enumerated() where picture.isPicture && !blocks.contains(where: { $0.content == picture }) {
+            let new = EditorBlock(picture)
+            func insert(into blocks: inout [EditorBlock]) {
+                let now = blocks
+                func isSame(_ a: TextBlock, _ b: EditorBlock) -> Bool { a.isPicture ? a == b.content : a.text == b.content.text }
+                let before = fresh[..<i].reversed().firstNonNil { old in now.lastIndex { isSame(old, $0) } }
+                let after = fresh[(i + 1)...].firstNonNil { old in now.firstIndex { isSame(old, $0) } }
+                blocks.insert(new, at: before.map { $0 + 1 } ?? after ?? Self.position(of: picture.place.boxes[0], in: now))
+            }
+            insert(into: &blocks)
+            for i in past.indices where !past[i].isCleared { insert(into: &past[i].blocks) }
+            for i in future.indices where !future[i].isCleared { insert(into: &future[i].blocks) }
+        }
+    }
+
+    /// Undoing keeps the places that were found since.
+    private func placeOlderStates() {
+        let places = Dictionary(uniqueKeysWithValues: blocks.map { ($0.id, $0.content.place) })
+        func placed(_ blocks: [EditorBlock]) -> [EditorBlock] {
+            blocks.map { block in
+                guard block.content.place.boxes.isEmpty, let place = places[block.id] else { return block }
+                return EditorBlock(TextBlock(text: block.content.text, place: place), id: block.id, isBeingRead: block.isBeingRead)
+            }
+        }
+        for i in past.indices { past[i].blocks = placed(past[i].blocks) }
+        for i in future.indices { future[i].blocks = placed(future[i].blocks) }
     }
 
     /// Call it when the page in the library may have changed: it was read again, or the places were found.
     public func pageChanged() {
         guard page != seen, !blocks.contains(where: \.isBeingRead) else { return }
         if hasUnsavedChanges, page?.again == nil, page?.read == seen?.read { saveNow() }
-        guard let page else { return reload() }
-        let fresh = page.blocks
-        guard fresh.map(\.text) == blocks.map(\.content.text) else { return reload() }
+        guard let page, page.read == seen?.read else { return reload() }
+        takePictures()
+        let fresh = Self.blocks(of: page).map(\.content)
+        guard fresh.map(\.text) == blocks.map(\.content.text), fresh.map(\.isPicture) == blocks.map(\.content.isPicture) else { return reload() }
         for i in blocks.indices { blocks[i].content.place = fresh[i].place }
+        placeOlderStates()
         free = page.blocksWithoutText(besides: fresh)
         isCleared = page.isCleared
         seen = page
@@ -90,6 +135,7 @@ public final class PageEditor {
     public func saveNow() {
         saving?.cancel()
         guard hasUnsavedChanges else { return }
+        takePictures()
         hasUnsavedChanges = false
         library.saveBlocks(blocks.filter { !$0.isBeingRead }.map(\.content), isCleared: isCleared, key, of: document)
         seen = page
@@ -157,9 +203,15 @@ public final class PageEditor {
         cursor = Cursor(block: id, range: NSRange(location: place, length: length))
     }
 
+    /// Whether there is a paragraph right before this one.
+    public func canJoin(_ id: EditorBlock.ID) -> Bool {
+        guard let i = index(of: id), i > 0 else { return false }
+        return blocks[(i - 1)...i].allSatisfy { !$0.isBeingRead && !$0.content.isPicture }
+    }
+
     /// Joins a paragraph with the one before it.
     public func join(_ id: EditorBlock.ID) {
-        guard let i = index(of: id), i > 0, !blocks[i].isBeingRead, !blocks[i - 1].isBeingRead else { return }
+        guard canJoin(id), let i = index(of: id) else { return }
         let first = blocks[i - 1], second = blocks[i]
         change {
             blocks[i - 1].content.text = first.content.text + " " + second.content.text
@@ -189,6 +241,7 @@ public final class PageEditor {
     public func backspaceAtStart(of id: EditorBlock.ID) -> Bool {
         guard isEditable, let i = index(of: id), i > 0 else { return false }
         if blocks[i].plainText.isEmpty {
+            guard blocks.count(where: { !$0.content.isPicture }) > 1 else { return true }
             let before = blocks[i - 1]
             change { blocks.remove(at: i) }
             setCursor(before.id, at: before.plainText.utf16Length)
@@ -208,8 +261,10 @@ public final class PageEditor {
 
     /// Moves the cursor to the paragraph before (-1) or after (1).
     public func moveCursor(from id: EditorBlock.ID, by step: Int) -> Bool {
-        guard let i = index(of: id), blocks.indices.contains(i + step) else { return false }
-        setCursor(blocks[i + step].id, at: step < 0 ? blocks[i + step].plainText.utf16Length : 0)
+        guard let i = index(of: id) else { return false }
+        let others = step < 0 ? Array(blocks[..<i].reversed()) : Array(blocks[(i + 1)...])
+        guard let next = others.first(where: { !$0.content.isPicture }) else { return false }
+        setCursor(next.id, at: step < 0 ? next.plainText.utf16Length : 0)
         return true
     }
 
@@ -219,22 +274,24 @@ public final class PageEditor {
     }
 
     public func toggleHeading(_ id: EditorBlock.ID) {
-        guard let i = index(of: id) else { return }
+        guard let i = index(of: id), !blocks[i].content.isPicture else { return }
         change { blocks[i].content.isHeading.toggle() }
     }
 
     public func remove(_ id: EditorBlock.ID) {
         guard let i = index(of: id) else { return }
+        let isPicture = blocks[i].content.isPicture
         change {
             blocks.remove(at: i)
-            if blocks.isEmpty { blocks = [EditorBlock()] }
+            blocks = Self.withParagraph(blocks)
             selection = nil
         }
-        notice = .removed
+        notice = isPicture ? .pictureRemoved : .removed
     }
 
     /// Removes all blocks, to draw them by hand or to write the text.
     public func clear() {
+        takePictures()
         change {
             blocks = [EditorBlock()]
             (free, isCleared, selection) = ([], true, nil)
@@ -257,6 +314,8 @@ public final class PageEditor {
     /// Whether a new block hides an old one, whose text it then replaces.
     private static func isCovered(_ block: EditorBlock, by box: PageBox) -> Bool {
         let boxes = block.content.place.boxes
+        // A picture inside a larger block stays: only a block drawn on the picture itself replaces it.
+        if block.content.isPicture, box.share(in: boxes[0]) < 0.5 { return false }
         return !block.isBeingRead && !boxes.isEmpty && boxes.allSatisfy { $0.share(in: box) >= 0.7 }
     }
 
@@ -268,6 +327,16 @@ public final class PageEditor {
             }
         }
         return last.map { $0 + 1 } ?? 0
+    }
+
+    /// Adds a picture that the model did not find.
+    public func addPicture(_ box: PageBox) {
+        guard box.isValid else { return }
+        let new = EditorBlock(TextBlock(picture: box))
+        change {
+            blocks.insert(new, at: Self.position(of: box, in: blocks))
+            selection = new.id
+        }
     }
 
     /// Reads a part of the page that the user marked.
@@ -295,6 +364,7 @@ public final class PageEditor {
     }
 
     private func deliver(_ answer: BlockReading?, to block: EditorBlock, in box: PageBox) {
+        takePictures()
         seen = page
         let texts = answer?.paragraphs ?? []
         let ids = texts.dropFirst().map { _ in UUID() }

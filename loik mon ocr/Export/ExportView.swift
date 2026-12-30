@@ -12,6 +12,7 @@ struct ExportView: View {
     @Environment(\.words) private var words
     @AppStorage("exportFormat") private var format = ExportFormat.word
     @AppStorage("exportStartsPages") private var startsPages = false
+    @AppStorage("exportPictures") private var withPictures = true
     /// Empty as long as it is the font of the screen.
     @AppStorage("exportFont") private var chosenFont = ""
     @State private var font = BundledFont.pyidaungsu.family
@@ -19,6 +20,11 @@ struct ExportView: View {
     @State private var scope = Scope.all
     @State private var fileName = ""
     @State private var isMaking = false
+    @State private var making: Task<Void, Never>?
+    /// Runs while the model looks for pictures on the last pages.
+    @State private var looking: Task<Void, Never>?
+    /// Pages on which nobody has looked for pictures.
+    @State private var missed = 0
     @State private var saved: URL?
     @State private var problem: String?
 
@@ -61,15 +67,20 @@ struct ExportView: View {
             fileName = document.title
             font = chosenFont.isEmpty ? model.textFont : chosenFont
         }
-        .onDisappear { model.library.setBook(tidy, of: document) }
+        .onDisappear {
+            looking?.cancel()
+            making?.cancel()
+            model.library.setBook(tidy, of: document)
+        }
     }
 
     @ViewBuilder private var warnings: some View {
         let unchecked = keys.count { document.pages[$0].map { $0.again == nil && !$0.isChecked } ?? false }, waiting = document.waiting.count
-        if unchecked > 0 || waiting > 0 && scope == .all {
+        if unchecked > 0 || waiting > 0 && scope == .all || missed > 0 {
             VStack(alignment: .leading, spacing: 5) {
                 if unchecked > 0 { Label(words[.warnCheck, unchecked], systemImage: "eye") }
                 if waiting > 0, scope == .all { Label(words[.warnWaiting, waiting], systemImage: "clock") }
+                if missed > 0 { Label(words[.picturesMissing, missed], systemImage: "photo") }
             }
             .appFont(.callout)
             .foregroundStyle(.gold)
@@ -98,6 +109,7 @@ struct ExportView: View {
                 if document.checkedCount > 0 { Text(words[.exportChecked, document.checkedCount]).tag(Scope.checked) }
                 if model.step == .check { Text(words[.exportThis]).tag(Scope.open) }
             }
+            if format != .text { Toggle(words[.withPictures], isOn: $withPictures) }
             if format != .epub { Toggle(words[format == .text ? .addPageNumbers : .newPages], isOn: $startsPages) }
         }
         .formStyle(.grouped)
@@ -118,7 +130,12 @@ struct ExportView: View {
         HStack(spacing: 12) {
             if isMaking {
                 ProgressView().controlSize(.small)
-                Text(words[.making])
+                if looking != nil {
+                    Text(words[.lookingForPictures, model.reading.withoutPictures(keys, of: document).count])
+                    Button(words[.skipPictures]) { looking?.cancel() }
+                } else {
+                    Text(words[.making])
+                }
             } else if let saved {
                 Label(words[.exported], systemImage: "checkmark.circle.fill").foregroundStyle(.leaf)
                 Text(saved.lastPathComponent).lineLimit(1).truncationMode(.middle)
@@ -151,6 +168,18 @@ struct ExportView: View {
         return book
     }
 
+    /// The model looks for pictures after it has read all pages, so it may not be done yet.
+    private func findPictures(_ keys: [PageKey]) async throws {
+        if !model.reading.withoutPictures(keys, of: document).isEmpty {
+            let task = Task { await model.reading.findPictures(keys, of: document) }
+            looking = task
+            await task.value
+            looking = nil
+        }
+        try Task.checkCancellation()
+        missed = model.reading.withoutPictures(keys, of: document).count
+    }
+
     private func save() {
         model.editing.saveAll()
         model.library.setBook(tidy, of: document)
@@ -160,11 +189,14 @@ struct ExportView: View {
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
         fileName = url.deletingPathExtension().lastPathComponent
-        (saved, problem, isMaking) = (nil, nil, true)
-        Task {
+        (saved, problem, missed, isMaking) = (nil, nil, 0, true)
+        let keys = keys, format = format, withPictures = withPictures && format != .text
+        making = Task {
             do {
-                try await BookExporter(document: document, images: model.images, font: MonFont(family: font).forExport).write(keys, as: format, startsPages: startsPages, to: url)
+                if withPictures { try await findPictures(keys) }
+                try await BookExporter(document: document, images: model.images, font: MonFont(family: font).forExport).write(keys, as: format, startsPages: startsPages, withPictures: withPictures, to: url)
                 saved = url
+            } catch is CancellationError {
             } catch BookExporter.Problem.noText {
                 problem = words[.noText]
             } catch {

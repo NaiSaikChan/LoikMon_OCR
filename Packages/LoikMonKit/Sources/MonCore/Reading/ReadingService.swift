@@ -29,6 +29,8 @@ public final class ReadingService {
     private static let layoutBatch = 4
     public static let usualSeconds = 10.0
 
+    /// Pages whose pictures somebody waits for, such as to export them.
+    @ObservationIgnored private var wanted: [BookDocument.ID: Set<PageKey>] = [:]
     private let library: Library
     private let reader: any PageReader
     private let source: any PageSource
@@ -83,6 +85,24 @@ public final class ReadingService {
         return try await withCheckedThrowingContinuation { answer in
             drawn.append(DrawnBlock(document: document, key: key, box: box, answer: answer))
             wake()
+        }
+    }
+
+    /// The pages on which the model has not looked for pictures yet.
+    public func withoutPictures(_ keys: [PageKey], of document: BookDocument) -> [PageKey] {
+        keys.filter { key in
+            guard let page = document.pages[key] else { return false }
+            return page.status == .read && page.layout == nil && page.again == nil && !withoutLayout.contains("\(document.id)/\(key)")
+        }
+    }
+
+    /// Finds the pictures on these pages, before any other work. Returns when that is done, or cannot be done.
+    public func findPictures(_ keys: [PageKey], of document: BookDocument) async {
+        wanted[document.id] = Set(keys)
+        defer { wanted[document.id] = nil }
+        wake()
+        while !Task.isCancelled, isWorking, wanted[document.id] != nil, !withoutPictures(keys, of: document).isEmpty {
+            try? await Task.sleep(for: .milliseconds(100))
         }
     }
 
@@ -146,6 +166,16 @@ public final class ReadingService {
                 let waiting = drawn
                 drawn = []
                 for block in waiting { block.answer.resume(throwing: error) }
+            }
+            rest()
+            return true
+        }
+        if nextWanted() != nil {
+            do {
+                try await open()
+                await readDrawnBlocks()
+            } catch {
+                wanted = [:]
             }
             rest()
             return true
@@ -350,8 +380,16 @@ public final class ReadingService {
 
     // MARK: Drawn blocks
 
-    /// Also called between two groups of pages, so that nobody waits for a whole book.
+    /// What somebody waits for. Also called between two groups of pages, so that nobody waits for a whole book.
     private func readDrawnBlocks() async {
+        await readAllDrawn()
+        while let (document, keys) = nextWanted() {
+            await findBlocks(keys, of: document)
+            await readAllDrawn()
+        }
+    }
+
+    private func readAllDrawn() async {
         while !drawn.isEmpty {
             let block = drawn.removeFirst()
             do {
@@ -374,23 +412,32 @@ public final class ReadingService {
 
     // MARK: Where the paragraphs are
 
+    private var layoutBatch: Int { min(Self.layoutBatch, pace.most) }
+
+    private func nextWanted() -> (BookDocument, [PageKey])? {
+        for document in library.documents {
+            guard let keys = wanted[document.id] else { continue }
+            let left = withoutPictures(document.keys.filter(keys.contains), of: document)
+            if !left.isEmpty { return (document, Array(left.prefix(layoutBatch))) }
+        }
+        return nil
+    }
+
     private func nextWithoutLayout() -> (BookDocument, [PageKey])? {
         let documents = library.documents.sorted {
             ($0.id == watched ? 1 : 0, $0.info.updated) > ($1.id == watched ? 1 : 0, $1.info.updated)
         }
         for document in documents {
-            let keys = document.keys.filter { key in
-                guard let page = document.pages[key] else { return false }
-                return page.status == .read && page.layout == nil && !withoutLayout.contains("\(document.id)/\(key)")
-            }
-            if !keys.isEmpty { return (document, Array(keys.prefix(min(Self.layoutBatch, pace.most)))) }
+            let keys = withoutPictures(document.keys, of: document)
+            if !keys.isEmpty { return (document, Array(keys.prefix(layoutBatch))) }
         }
         return nil
     }
 
     private func findBlocks(_ keys: [PageKey], of document: BookDocument) async {
+        let before = (activity, documentID)
         (activity, documentID) = (.findingBlocks, document.id)
-        defer { rest() }
+        defer { (activity, documentID) = before }
         withoutLayout.formUnion(keys.map { "\(document.id)/\($0)" })
         var images: [RGBImage] = [], found: [PageKey] = []
         for key in keys {
@@ -403,7 +450,10 @@ public final class ReadingService {
         }
         do {
             let replies = try await reader.read(images, .layout)
-            for (key, reply) in zip(found, replies) { library.storeLayout(PageLayout.blocks(from: reply.text), key, of: document) }
+            for (key, (reply, image)) in zip(found, zip(replies, images)) {
+                library.storeLayout(await PagePreparer.layout(reply, on: image), key, of: document)
+                withoutLayout.remove("\(document.id)/\(key)")  // it is asked again when the page is read again
+            }
         } catch ReaderError.outOfMemory where images.count > 1 {
             pace.shrink()
             for key in keys { withoutLayout.remove("\(document.id)/\(key)") }

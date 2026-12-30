@@ -10,7 +10,7 @@ public struct Placement: Codable, Equatable, Sendable {
     }
 }
 
-/// A paragraph with its place on the page.
+/// A paragraph with its place on the page, or a picture, which has a place but no text.
 public struct TextBlock: Equatable, Sendable {
     public var text: String
     public var place: Placement
@@ -18,6 +18,11 @@ public struct TextBlock: Equatable, Sendable {
     public init(text: String = "", place: Placement = Placement()) {
         (self.text, self.place) = (text, place)
     }
+
+    public init(picture box: PageBox) { self.init(place: Placement(label: Self.picture, boxes: [box])) }
+
+    private static let picture = "Image"
+    public var isPicture: Bool { place.label == Self.picture && !place.boxes.isEmpty }
 
     static let headings: Set<String> = ["Section-Header", "Title"]
     public var isHeading: Bool {

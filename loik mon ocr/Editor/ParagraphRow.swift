@@ -1,10 +1,11 @@
 import MonCore
 import SwiftUI
 
-/// One paragraph or table, with what can be done with it.
+/// One paragraph, table or picture, with what can be done with it.
 struct ParagraphRow: View {
     let editor: PageEditor
     let block: EditorBlock
+    let page: PagePicture?
     @Environment(AppModel.self) private var model
     @Environment(\.words) private var words
     @State private var isHovered = false
@@ -24,6 +25,8 @@ struct ParagraphRow: View {
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 10)
+                } else if block.content.isPicture {
+                    PictureRow(page: page, box: block.content.place.boxes[0]) { editor.selection = block.id }
                 } else if let rows {
                     TableGrid(editor: editor, block: block, rows: rows)
                 } else {
@@ -68,13 +71,17 @@ struct ParagraphRow: View {
     }
 
     private var menu: some View {
-        Menu(words[.paragraph, number], systemImage: "ellipsis") {
-            if TextTable.rows(of: block.content.text) != nil {
+        Menu(block.content.isPicture ? words[.picture] : words[.paragraph, number], systemImage: "ellipsis") {
+            if block.content.isPicture {
+                Button(words[.readPicture], systemImage: "text.viewfinder") { editor.draw(block.content.place.boxes[0]) }
+            } else if TextTable.rows(of: block.content.text) != nil {
                 Toggle(words[.asText], isOn: $isTableAsText)
             } else {
                 Button(words[.heading], systemImage: block.content.isHeading ? "checkmark" : "textformat.size") { editor.toggleHeading(block.id) }
             }
-            Button(words[.joinPrevious], systemImage: "arrow.up.to.line") { editor.join(block.id) }.disabled(number == 1)
+            if !block.content.isPicture {
+                Button(words[.joinPrevious], systemImage: "arrow.up.to.line") { editor.join(block.id) }.disabled(!editor.canJoin(block.id))
+            }
             Divider()
             Button(words[.moveUp], systemImage: "arrow.up") { editor.move(block.id, by: -1) }.disabled(number == 1)
             Button(words[.moveDown], systemImage: "arrow.down") { editor.move(block.id, by: 1) }.disabled(number == editor.blocks.count)

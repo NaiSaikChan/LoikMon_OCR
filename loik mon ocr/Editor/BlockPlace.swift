@@ -7,4 +7,5 @@ struct BlockPlace: Identifiable {
     let number: Int
     var blocks: [EditorBlock.ID]
     let isBeingRead: Bool
+    let isPicture: Bool
 }

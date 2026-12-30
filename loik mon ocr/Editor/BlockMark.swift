@@ -21,6 +21,11 @@ struct BlockMark: View {
                 .overlay {
                     if place.isBeingRead { ProgressView().controlSize(.small) } else if isFree { Image(systemName: "plus.circle.fill").foregroundStyle(color) }
                 }
+                .overlay(alignment: .topTrailing) {
+                    if place.isPicture {
+                        Image(systemName: "photo.fill").appFont(.caption).foregroundStyle(.white).padding(4).background(color, in: .rect(cornerRadius: 3)).padding(3)
+                    }
+                }
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -29,6 +34,6 @@ struct BlockMark: View {
         .accessibilityLabel(name)
     }
 
-    private var color: Color { isFree ? .gold : .accentColor }
-    private var name: String { isFree ? words[.freeHint] : place.isBeingRead ? words[.blockReading] : words[.paragraph, place.number] }
+    private var color: Color { isFree ? .gold : place.isPicture ? .leaf : .accentColor }
+    private var name: String { isFree ? words[.freeHint] : place.isBeingRead ? words[.blockReading] : place.isPicture ? words[.picture] : words[.paragraph, place.number] }
 }

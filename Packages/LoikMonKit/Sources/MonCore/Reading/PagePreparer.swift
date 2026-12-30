@@ -10,12 +10,12 @@ struct PagePreparer: Sendable {
     func book(_ pages: [Int], of file: SourceFile, at url: URL, cutsMargins: Bool) async throws -> (ready: [PreparedPage], blank: [PageKey]) {
         let near = Margins.near
         let needed = Set(cutsMargins ? pages.flatMap { max(1, $0 - near)...min(file.pageCount, $0 + near) } : pages)
-        let small = try await source.smallPictures(of: url, pages: needed.sorted()).mapValues { InkMap($0) }
+        let grays = try await source.smallPictures(of: url, pages: needed.sorted()), small = grays.mapValues { InkMap($0) }
         let bodies = cutsMargins ? Margins.bodies(of: pages, in: small) : [:]
         var ready: [PreparedPage] = [], blank: [PageKey] = []
         for page in pages {
             let key = PageKey(file: file.id, page: page)
-            if small[page]?.isEmpty ?? false {
+            if small[page]?.isEmpty ?? false, !(grays[page].map(PictureEdges.isPhoto) ?? false) {
                 blank.append(key)
                 continue
             }
@@ -50,7 +50,16 @@ struct PagePreparer: Sendable {
     @concurrent
     static func isEmptyPaper(_ image: RGBImage) async -> Bool {
         let gray = image.gray
-        return gray.percentile(99.9) - gray.percentile(0.1) <= 40
+        return gray.percentile(0.999) - gray.percentile(0.001) <= 40
+    }
+
+    /// The blocks that the model saw, with the real edges of the pictures.
+    @concurrent
+    static func layout(_ reply: ModelReply, on image: RGBImage) async -> [LayoutBlock] {
+        let blocks = PageLayout.blocks(from: reply.text)
+        guard blocks.contains(where: { !$0.hasText }) else { return blocks }
+        let edges = PictureEdges(image.gray)
+        return blocks.map { $0.hasText ? $0 : LayoutBlock(label: $0.label, box: edges.fitted($0.box), count: $0.count) }
     }
 
     @concurrent
