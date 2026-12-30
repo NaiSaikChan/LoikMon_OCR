@@ -24,11 +24,7 @@ public enum EPUBExport {
 
     private static func look(_ text: String) -> String {
         StyledPiece.pieces(of: text).map { piece in
-            // Readers do not know Mon: without this a line can end inside a syllable.
-            var out = Syllables.breakable(piece.text).map { part in
-                let text = ExportBook.escaped(part.text)
-                return part.isBreakable ? "<span class=\"s\">\(text)</span>" : text
-            }.joined().replacing("\n", with: "<br/>")
+            var out = ExportBook.escaped(piece.text).replacing("\n", with: "<br/>")
             if piece.italic { out = "<i>\(out)</i>" }
             if piece.bold { out = "<b>\(out)</b>" }
             return out
@@ -105,16 +101,16 @@ public enum EPUBExport {
             + "<item id=\"ncx\" href=\"toc.ncx\" media-type=\"application/x-dtbncx+xml\"/><item id=\"css\" href=\"style.css\" media-type=\"text/css\"/>"
             + "\(fontItems)\(items)</manifest><spine toc=\"ncx\">"
             + texts.indices.map { "<itemref idref=\"t\($0)\"/>" }.joined() + "</spine></package>"
+        // Readers do not know Mon and would end lines inside its syllables, so lines end at spaces (keep-all).
         let css = """
             \(fonts.map { "@font-face { font-family: \(quoted($0.font.family)); src: url(\($0.name)); }" }.joined(separator: "\n"))
-            body { font-family: \(families), "Padauk", serif; line-height: 1.8; }
+            body { font-family: \(families), "Padauk", serif; line-height: 1.8; word-break: keep-all; overflow-wrap: break-word; }
             p { margin: 0 0 0.8em; }
             h1, h2 { font-size: 1.3em; font-weight: normal; line-height: 1.7; margin: 1.2em 0 0.6em; page-break-after: avoid; }
             .cover { text-align: center; }
             .cover img { max-width: 100%; max-height: 98vh; }
             .picture { margin: 0.4em 0 1em; text-align: center; page-break-inside: avoid; }
             .picture img { height: auto; vertical-align: middle; }
-            .s { white-space: nowrap; }
             table { border-collapse: collapse; margin: 0 0 0.8em; }
             td { border: 1px solid #888; padding: 0.1em 0.4em; vertical-align: top; }
 
