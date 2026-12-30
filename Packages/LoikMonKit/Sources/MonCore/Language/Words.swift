@@ -8,7 +8,8 @@ public struct Words: Equatable, Sendable {
 
     static let table: [String: [String: String]] = {
         guard let url = Bundle.module.url(forResource: "words", withExtension: "json"), let data = try? Data(contentsOf: url) else { return [:] }
-        return (try? JSONDecoder().decode([String: [String: String]].self, from: data)) ?? [:]
+        let table = (try? JSONDecoder().decode([String: [String: String]].self, from: data)) ?? [:]
+        return table.mapValues { $0.mapValues(Syllables.keptTogether) }
     }()
 
     private func text(_ key: String) -> String? {

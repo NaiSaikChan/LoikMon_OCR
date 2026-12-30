@@ -79,4 +79,16 @@ struct TextTests {
         #expect(PageRange.pages(in: "8-10", of: 9) == nil)
         #expect(PageRange.text(for: [5, 1, 2, 3, 9]) == "1-3, 5, 9")
     }
+
+    @Test("Lines end only between syllables")
+    func lineBreaks() {
+        let text = "လိက်မပလေဝ်ဂွံ ကၞပ်။ က္ဍိုပ် abc", whole = text as NSString
+        let breaks = (1..<whole.length).filter { Syllables.allowsBreak(before: $0, in: whole) }
+        var ends: Set<Int> = [], at = 0
+        for syllable in Syllables.split(text) { at += syllable.utf16.count; ends.insert(at) }
+        // Beside the ends of syllables only around spaces, section marks and in English.
+        for place in breaks where !ends.contains(place) { #expect(" ။abc".utf16.contains(whole.character(at: place)) || whole.character(at: place - 1) == 0x20) }
+        #expect(ends.subtracting([whole.length]).isSubset(of: breaks))
+        #expect(Syllables.keptTogether("ပလေဝ်ဂွံ က္ဍိုပ် ab") == "ပလေ\u{2060}ဝ်ဂွံ က္ဍို\u{2060}ပ် ab")
+    }
 }

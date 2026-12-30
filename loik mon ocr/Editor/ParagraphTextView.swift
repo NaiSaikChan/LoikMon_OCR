@@ -4,7 +4,7 @@ import MonCore
 /// The text of one paragraph or cell. Bold and italic are the only styles, and they come from the marks in the text.
 ///
 /// Most Mon fonts have no bold or italic letters. They are drawn then: bold with a thin line around the letters, italic slanted.
-final class ParagraphTextView: NSTextView {
+final class ParagraphTextView: NSTextView, NSLayoutManagerDelegate {
     /// The styles that a letter has.
     static let boldKey = NSAttributedString.Key("com.loikmon.bold"), italicKey = NSAttributedString.Key("com.loikmon.italic")
 
@@ -30,6 +30,7 @@ final class ParagraphTextView: NSTextView {
         layout.addTextContainer(container)
         storage.addLayoutManager(layout)
         let view = ParagraphTextView(frame: .zero, textContainer: container)
+        layout.delegate = view
         view.drawsBackground = false
         view.isRichText = true
         view.importsGraphics = false
@@ -124,6 +125,11 @@ final class ParagraphTextView: NSTextView {
     }
 
     // MARK: Behaviour
+
+    /// Mon is written without spaces between words: a line may end after a syllable, but not inside one.
+    func layoutManager(_ layoutManager: NSLayoutManager, shouldBreakLineByWordBeforeCharacterAt index: Int) -> Bool {
+        Syllables.allowsBreak(before: index, in: string as NSString)
+    }
 
     override func becomeFirstResponder() -> Bool {
         let isFirst = super.becomeFirstResponder()
