@@ -1,0 +1,82 @@
+import Foundation
+import Testing
+
+@testable import MonCore
+
+@Suite("Spelling rules")
+struct TextTests {
+    @Test("Every line gets the spelling that the Python version gives it")
+    func normalize() throws {
+        let cases: [[String]] = try Fixture.load("normalize")
+        let wrong = cases.filter { !same(SpellingRules.normalize($0[0]), $0[1]) }
+        #expect(cases.count > 100)
+        #expect(wrong.isEmpty, "\(wrong.count) of \(cases.count), such as \(wrong.first.map { [$0[0], $0[1], SpellingRules.normalize($0[0])] } ?? [])")
+    }
+
+    @Test(arguments: [
+        ("ပ၀ါ", "ပဝါ"), ("၂ဝ၁၂", "၂၀၁၂"), ("(၆ဝ)", "(၆၀)"), ("ဇျာ", "ၛာ"), ("မၚ်းသည်", "မင်းသည်"),
+        ("သၟာဆတ္တာ(သၟာခေပ်သော်)ဂှ်", "သၟာဆတ္တာ (သၟာခေပ်သော်) ဂှ်"), ("ဗီုရုပ်PHOTOဒးဒးရးရးမွဲဗီု", "ဗီုရုပ် PHOTO ဒးဒးရးရးမွဲဗီု"),
+        ("ဍုၚ်မန်", "ဍုၚ်မန်"), ("(မန်)။", "(မန်)။"),
+    ])
+    func rules(read: String, right: String) {
+        #expect(same(SpellingRules.normalize(read), right))
+    }
+
+    @Test func syllables() throws {
+        struct Case: Decodable {
+            let text: String, parts: [String]
+            init(from decoder: any Decoder) throws {
+                var values = try decoder.unkeyedContainer()
+                (text, parts) = (try values.decode(String.self), try values.decode([String].self))
+            }
+        }
+        for one in try Fixture.load("syllables", as: [Case].self) {
+            let parts = Syllables.split(one.text)
+            #expect(parts.count == one.parts.count && zip(parts, one.parts).allSatisfy(same), "\(one.text)")
+        }
+    }
+
+    @Test("HTML of the model becomes the same text")
+    func answers() throws {
+        for one in try Fixture.load("answers", as: [[String]].self) {
+            let text = ModelAnswer.text(from: one[0])
+            #expect(same(text, one[1]), "\(one[0])\n--- \(text)\n--- \(one[1])")
+        }
+    }
+
+    @Test func boldAndItalic() throws {
+        struct Piece: Decodable {
+            let piece: StyledPiece
+            init(from decoder: any Decoder) throws {
+                var values = try decoder.unkeyedContainer()
+                piece = StyledPiece(bold: try values.decode(Bool.self), italic: try values.decode(Bool.self), text: try values.decode(String.self))
+            }
+        }
+        struct Case: Decodable { let letters: [Piece], marked: String, pieces: [Piece], what: String, replaced: String }
+        for one in try Fixture.load("styled", as: [Case].self) {
+            #expect(same(StyledPiece.markup(one.letters.map(\.piece)), one.marked), "\(one.marked)")
+            #expect(StyledPiece.pieces(of: one.marked) == one.pieces.map(\.piece))
+            #expect(same(StyledPiece.replacing(one.what, with: "ၜဳ", in: one.marked), one.replaced), "\(one.marked) \(one.what)")
+        }
+    }
+
+    @Test func cutKeepsTheLook() {
+        #expect(StyledPiece.cut("a <b>bcd</b> e", from: 3, to: 6) == "<b>cd</b> ")
+        #expect(StyledPiece.cut("a <b>bcd</b> e", from: 5) == " e")
+    }
+
+    @Test func tables() {
+        let rows = [["က", "ခ <b>"], ["", "a & b"]]
+        #expect(TextTable.rows(of: TextTable.text(of: rows)) == rows)
+        #expect(TextTable.rows(of: "| က | ခ |\nဂ") == nil)
+        #expect(TextTable.rows(of: "| က |\n| ခ | ဂ |") == [["က", ""], ["ခ", "ဂ"]])
+    }
+
+    @Test func pageRanges() {
+        #expect(PageRange.pages(in: "၁-၃၊ 5", of: 9) == [1, 2, 3, 5])
+        #expect(PageRange.pages(in: "", of: 2) == [1, 2])
+        #expect(PageRange.pages(in: "3-1", of: 9) == nil)
+        #expect(PageRange.pages(in: "8-10", of: 9) == nil)
+        #expect(PageRange.text(for: [5, 1, 2, 3, 9]) == "1-3, 5, 9")
+    }
+}

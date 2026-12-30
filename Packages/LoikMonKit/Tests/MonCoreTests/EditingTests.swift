@@ -1,0 +1,95 @@
+import Foundation
+import Testing
+@testable import MonCore
+
+@MainActor @Suite("Editing")
+struct EditingTests {
+    private func open(_ shop: Workshop, _ text: String) async throws -> PageEditor {
+        await shop.reader.set { _ in text }
+        let document = try await shop.document(chosen: "1-3")
+        try await shop.read(document)
+        return PageEditor(document.keys[0], of: document, library: shop.library, reading: shop.service)
+    }
+
+    @Test("Split, join, move, heading, remove, clear, and undo of all of it")
+    func paragraphs() async throws {
+        let shop = try Workshop()
+        defer { shop.clean() }
+        let editor = try await open(shop, "<p>one</p><p>four</p>")
+        editor.setText("one <b>two</b> three", of: editor.blocks[0].id)
+        editor.saveNow()
+        let start = editor.blocks
+        #expect(editor.split(start[0].id, at: 6))
+        #expect(editor.blocks.map(\.content.text) == ["one <b>tw</b>", "<b>o</b> three", "four"])
+        #expect(editor.cursor?.block == editor.blocks[1].id)
+        #expect(editor.backspaceAtStart(of: editor.blocks[2].id))
+        #expect(editor.blocks.map(\.content.text) == ["one <b>tw</b>", "<b>o</b> three four"])
+        #expect(editor.cursor?.range.location == 8)
+        editor.move(editor.blocks[1].id, by: -1)
+        let wasHeading = editor.blocks[0].content.isHeading
+        editor.toggleHeading(editor.blocks[0].id)
+        #expect(editor.blocks[0].content.isHeading == !wasHeading)
+        editor.remove(editor.blocks[1].id)
+        editor.clear()
+        #expect(editor.blocks.count == 1 && editor.isCleared && editor.page?.text == "")
+        while editor.canUndo, editor.blocks != start { editor.undo() }
+        #expect(editor.blocks == start && !editor.isCleared)
+        while editor.canRedo { editor.redo() }
+        #expect(editor.isCleared)
+        #expect(!editor.backspaceAtStart(of: editor.blocks[0].id))
+    }
+
+    @Test("Typing is one step of undo until there is a pause")
+    func typing() async throws {
+        let shop = try Workshop()
+        defer { shop.clean() }
+        let editor = try await open(shop, "<p>က</p>")
+        let id = editor.blocks[0].id, start = Date.now
+        editor.setText("ကခ", of: id, now: start)
+        editor.setText("ကခဂ", of: id, now: start + 0.5)
+        editor.setText("ကခဂဃ", of: id, now: start + 9)
+        editor.undo()
+        #expect(editor.blocks[0].content.text == "ကခဂ")
+        editor.undo()
+        #expect(editor.blocks[0].content.text == "က")
+        editor.setText("က\nခ", of: id)
+        #expect(editor.returnPressed(in: id, at: 2) && editor.blocks.count == 2)
+        #expect(!editor.returnPressed(in: editor.blocks[1].id, at: 1))
+        try await shop.wait("automatic save") { editor.page?.text == "က\n\nခ" }
+    }
+
+    @Test("Cells of a table are edited in place")
+    func table() async throws {
+        let shop = try Workshop()
+        defer { shop.clean() }
+        let editor = try await open(shop, "<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>")
+        editor.setCell("x | y", row: 1, column: 0, of: editor.blocks[0].id)
+        #expect(TextTable.rows(of: editor.blocks[0].content.text) == [["a", "b"], ["x / y", "d"]])
+    }
+
+    @Test("Find and replace on all pages, also in bold text")
+    func replacing() async throws {
+        let shop = try Workshop()
+        defer { shop.clean() }
+        let editor = try await open(shop, "<p>မန် မန်</p><p>ဘာသာမန်</p>")
+        let document = editor.document
+        editor.setText("မန် <b>မန်</b>", of: editor.blocks[0].id)
+        editor.saveNow()
+        #expect(shop.library.find("မန်", in: document).map(\.count) == [3, 3, 3])
+        #expect(shop.library.replace("မန်", with: "ဗမာ", in: document) == 9)
+        editor.pageChanged()
+        #expect(editor.blocks.map(\.content.text) == ["ဗမာ <b>ဗမာ</b>", "ဘာသာဗမာ"])
+        shop.library.undoReplacing(in: document)
+        #expect(document.pages[document.keys[0]]?.text == "မန် <b>မန်</b>\n\nဘာသာမန်")
+        #expect(shop.library.replace("က\nခ", with: "x", in: document) == 0)
+    }
+
+    @Test("A new block goes to its place in the order of reading")
+    func order() {
+        func block(_ box: PageBox) -> EditorBlock { EditorBlock(TextBlock(text: "x", place: Placement(boxes: [box]))) }
+        let columns = [block(PageBox(50, 100, 450, 300)), block(PageBox(50, 500, 450, 700)), block(PageBox(550, 100, 950, 300))]
+        #expect(PageEditor.position(of: PageBox(50, 350, 450, 450), in: columns) == 1)
+        #expect(PageEditor.position(of: PageBox(550, 400, 950, 450), in: columns) == 3)
+        #expect(PageEditor.position(of: PageBox(50, 10, 950, 50), in: columns) == 0)
+    }
+}

@@ -1,0 +1,49 @@
+import Foundation
+
+/// A document as it goes into a file.
+public struct ExportBook: Sendable {
+    public struct Page: Sendable {
+        /// Such as "12".
+        public let name: String
+        public let blocks: [TextBlock]
+
+        public init(name: String, blocks: [TextBlock]) { (self.name, self.blocks) = (name, blocks) }
+    }
+
+    public var title: String
+    public var author = ""
+    public var language = BookDetails.Language.mon
+    public var year = ""
+    /// Only the pages that have text.
+    public let pages: [Page]
+    /// Whether each scanned page starts a new page.
+    public var startsPages = false
+    /// A JPEG picture and its size in pixels.
+    public var cover: (jpeg: Data, width: Int, height: Int)?
+
+    public init(title: String, pages: [Page]) {
+        (self.title, self.pages) = (title, pages.filter { !$0.blocks.isEmpty })
+    }
+
+    /// Width and height of the cover when it is as large as this space allows.
+    static func fitted(_ cover: (jpeg: Data, width: Int, height: Int), width: Double, height: Double) -> (width: Double, height: Double) {
+        let scale = min(width / Double(cover.width), height / Double(cover.height))
+        return (Double(cover.width) * scale, Double(cover.height) * scale)
+    }
+
+    /// Without control characters, which are not allowed in XML.
+    public static func clean(_ text: String) -> String {
+        String(scalars: text.unicodeScalars.filter { $0 == "\n" || $0.properties.generalCategory != .control })
+    }
+
+    static func escaped(_ text: String) -> String {
+        clean(text).replacing("&", with: "&amp;").replacing("<", with: "&lt;").replacing(">", with: "&gt;").replacing("\"", with: "&quot;")
+    }
+
+    /// The title of a heading on one line, for a table of contents.
+    public static func oneLine(_ text: String) -> String {
+        StyledPiece.plain(text).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    static var time: String { Date.now.formatted(.iso8601) }
+}

@@ -1,0 +1,1168 @@
+{
+ "about": {
+  "en": "About",
+  "my": "App အကြောင်း"
+ },
+ "aboutTime": {
+  "en": "About {0}",
+  "my": "{0}ခန့် ကြာမည်",
+  "mnw": "အခိၚ် ဗွိုၚ် {0}"
+ },
+ "actualSize": {
+  "en": "Whole page",
+  "my": "စာမျက်နှာအပြည့် ပြရန်"
+ },
+ "addExplained": {
+  "en": "Choose a PDF or photos (PNG, JPEG). Photos work best when they show the whole page, straight and evenly lit.",
+  "my": "PDF သို့မဟုတ် ဓာတ်ပုံ (PNG, JPEG) ကို ရွေးပါ။ ဓာတ်ပုံကို စာမျက်နှာအပြည့်၊ တည့်တည့်၊ အလင်းညီညီ ရိုက်ထားလျှင် ပိုမှန်သည်။",
+  "mnw": "ရုဲစှ် PDF ဟွံသေၚ်မ္ဂး ဗီုရုပ် (PNG, JPEG) ညိ။ ဗီုရုပ်ဂှ် ယဝ်ပါလုပ် မွဲမုက်လိက်ပေၚ်ပေၚ်မ္ဂး ခိုဟ်နူဂှ်ပၠန်။"
+ },
+ "addPageNumbers": {
+  "en": "Add the page numbers",
+  "my": "စာမျက်နှာနံပါတ်များ ထည့်မည်",
+  "mnw": "စုတ် ဂၞန်မုက်လိက်"
+ },
+ "againAsk": {
+  "en": "Read this page again?",
+  "my": "ဒီစာမျက်နှာကို ပြန်ဖတ်မလား။",
+  "mnw": "ကလေၚ်ဗှ် မုက်လိက်ဏအ်ပၠန်ဟာ?"
+ },
+ "againButton": {
+  "en": "Read the picture again",
+  "my": "ပုံကို ပြန်ဖတ်ရန်",
+  "mnw": "ကလေၚ်ဗှ် ဗီုရုပ်ပၠန်"
+ },
+ "againGo": {
+  "en": "Read again",
+  "my": "ပြန်ဖတ်ရန်",
+  "mnw": "ကလေၚ်ဗှ်ပၠန်"
+ },
+ "againTurn": {
+  "en": "Turn the picture",
+  "my": "ပုံကို လှည့်ရန်"
+ },
+ "againWhy": {
+  "en": "If the picture is upside down or sideways, turn it first. The new text replaces your corrections on this page.",
+  "my": "ပုံ ဇောက်ထိုး သို့မဟုတ် ဘေးစောင်း ဖြစ်နေလျှင် လှည့်ပြီး ပြန်ဖတ်ပါ။ ဒီစာမျက်နှာတွင် ပြင်ထားသမျှကို စာအသစ်ဖြင့် အစားထိုးမည်။",
+  "mnw": "လိက်တၟိဂှ် လှာဲ အရာမပလေဝ်လဝ် ပ္ဍဲမုက်လိက်ဏအ်ရောၚ်။"
+ },
+ "allChecked": {
+  "en": "All pages are checked.",
+  "my": "စာမျက်နှာအားလုံး စစ်ပြီးပါပြီ။",
+  "mnw": "စၟဳစၟတ်တုဲ မုက်လိက် သီုဖအိုတ်ယျ။"
+ },
+ "allCheckedState": {
+  "en": "All checked",
+  "my": "အားလုံး စစ်ပြီး",
+  "mnw": "စၟဳစၟတ်တုဲ သီုဖအိုတ်"
+ },
+ "allPages": {
+  "en": "All pages",
+  "my": "စာမျက်နှာအားလုံး",
+  "mnw": "မုက်လိက် သီုဖအိုတ်"
+ },
+ "already": {
+  "en": "{0} already read",
+  "my": "{0} မျက်နှာ ဖတ်ပြီးသား",
+  "mnw": "ဗှ်တုဲ {0} မုက်လိက်"
+ },
+ "asText": {
+  "en": "Edit as text",
+  "my": "စာသားအဖြစ် ပြင်ရန်",
+  "mnw": "ပလေဝ် ဗီုလိက်"
+ },
+ "author": {
+  "en": "Author",
+  "my": "စာရေးဆရာ",
+  "mnw": "ညးချူလိက်"
+ },
+ "back": {
+  "en": "Back",
+  "my": "နောက်သို့",
+  "mnw": "ကလေၚ်"
+ },
+ "badLong": {
+  "en": "The end of this page may be cut off. Compare it closely with the picture.",
+  "my": "ဒီစာမျက်နှာ၏ အဆုံးပိုင်း ပြတ်နေနိုင်သည်။ ပုံနှင့် သေချာ တိုက်စစ်ပါ။",
+  "mnw": "လိက်လက္ကရဴအိုတ် ပ္ဍဲမုက်လိက်ဏအ် ဟွံပေၚ် ဒှ်မာန်။ ပတဝ်ပတုပ်ရံၚ် ကုဗီုရုပ်ညိ။"
+ },
+ "badMissing": {
+  "en": "Some text may be missing on this page. Compare it closely with the picture.",
+  "my": "ဒီစာမျက်နှာတွင် စာတချို့ ကျန်နေနိုင်သည်။ ပုံနှင့် သေချာ တိုက်စစ်ပါ။",
+  "mnw": "ပ္ဍဲမုက်လိက်ဏအ် လိက်လ္ၚဵု ဟွံပါလုပ် ဒှ်မာန်။ ပတဝ်ပတုပ်ရံၚ် ကုဗီုရုပ်ညိ။"
+ },
+ "badRepeats": {
+  "en": "Text may be repeated on this page. Compare it closely with the picture.",
+  "my": "ဒီစာမျက်နှာတွင် စာများ ထပ်နေနိုင်သည်။ ပုံနှင့် သေချာ တိုက်စစ်ပါ။",
+  "mnw": "ပ္ဍဲမုက်လိက်ဏအ် လိက်ထပ်ဒၟံၚ် ဒှ်မာန်။ ပတဝ်ပတုပ်ရံၚ် ကုဗီုရုပ်ညိ။"
+ },
+ "blankPage": {
+  "en": "This page seems to be blank.",
+  "my": "စာမရှိသော စာမျက်နှာ ဖြစ်ပုံရသည်။",
+  "mnw": "မုက်လိက်ဏအ် လိက်ဟွံမွဲ ဒှ်မာန်။"
+ },
+ "blockBad": {
+  "en": "Compare the text of this block carefully with the picture.",
+  "my": "ဒီ block ၏ စာကို ပုံနှင့် သေချာ တိုက်စစ်ပါ။",
+  "mnw": "ပတဝ်ပတုပ်ရံၚ် လိက် Block ဏအ် ကုဗီုရုပ်ညိ။"
+ },
+ "blockEmpty": {
+  "en": "No text was found in this block.",
+  "my": "ဒီ block ထဲတွင် စာ မတွေ့ပါ။",
+  "mnw": "ပ္ဍဲ Block ဏအ် ဂၠာဲ လိက် ဟွံဆဵု။"
+ },
+ "blockFailed": {
+  "en": "This block could not be read. Draw it again, or type the text yourself.",
+  "my": "ဒီ block ကို ဖတ်၍ မရပါ။ ထပ်ဆွဲကြည့်ပါ သို့မဟုတ် စာကို ကိုယ်တိုင် ရိုက်ထည့်ပါ။",
+  "mnw": "Block ဏအ် ဗှ် ဟွံဂွံ။ ခၞံ မွဲဝါပၠန်ညိ၊ ဟွံသေၚ်မ္ဂး တက်စုတ် လိက်ညိ။"
+ },
+ "blockLoading": {
+  "en": "Opening the OCR model…",
+  "my": "OCR မော်ဒယ်ကို ဖွင့်နေသည်…",
+  "mnw": "ပံက်ဒၟံၚ် မဝ်ဒေလ် OCR…"
+ },
+ "blockMemory": {
+  "en": "The memory of the computer is full. Close other apps and draw the block again.",
+  "my": "ကွန်ပျူတာ မှတ်ဉာဏ် မလောက်ပါ။ အခြား app များကို ပိတ်ပြီး ထပ်ဆွဲပါ။",
+  "mnw": "မေမဝ်ရဳ (memory) ကောန်ပျူတာ ပေၚ်အာယျ။ ကၟာတ် app တၞဟ်တအ်တုဲ ခၞံ Block မွဲဝါပၠန်ညိ။"
+ },
+ "blockReading": {
+  "en": "Reading this block…",
+  "my": "Block ကို ဖတ်နေသည်…",
+  "mnw": "ဗှ်ဒၟံၚ် Block…"
+ },
+ "blockReplaced": {
+  "en": "Replaced {0} older blocks under it.",
+  "my": "အောက်က block ဟောင်း {0} ခုကို အစားထိုးပြီး။",
+  "mnw": "လှာဲ Block တြေံ {0} တုဲယျ။"
+ },
+ "blockReplaced.one": {
+  "en": "Replaced the older block under it."
+ },
+ "blockWaiting": {
+  "en": "Waiting for its turn…",
+  "my": "အလှည့် စောင့်နေသည်…",
+  "mnw": "မၚ်ဒၟံၚ်…"
+ },
+ "bold": {
+  "en": "Bold",
+  "my": "စာလုံးထူ",
+  "mnw": "မလိက်တီု"
+ },
+ "bookLanguage": {
+  "en": "Language",
+  "my": "ဘာသာစကား",
+  "mnw": "အရေဝ်ဘာသာ"
+ },
+ "bookTitle": {
+  "en": "Book title",
+  "my": "စာအုပ်အမည်",
+  "mnw": "ယၟုလိက်"
+ },
+ "burmese": {
+  "en": "Burmese",
+  "my": "မြန်မာ",
+  "mnw": "ဗၟာ"
+ },
+ "busy": {
+  "en": "This cannot be changed while pages are being read. Pause first.",
+  "my": "စာဖတ်နေစဉ် ပြောင်း၍ မရပါ။ အရင် ခဏရပ်ပါ။",
+  "mnw": "အခိၚ်မဗှ်ဒၟံၚ်ဂှ် ပြံၚ်လှာဲ ဟွံဂွံ။ ဒေါံလဝ် ကိုပ်ကၠာညိ။"
+ },
+ "canStart": {
+  "en": "You can already check the pages that are ready.",
+  "my": "ဖတ်ပြီးသော စာမျက်နှာများကို အခုပဲ စစ်နိုင်သည်။",
+  "mnw": "မုက်လိက်မဗှ်တုဲတအ်ဂှ် စၟဳစၟတ် လၟုဟ် ဂွံ။"
+ },
+ "cancel": {
+  "en": "Cancel",
+  "my": "မလုပ်တော့ပါ",
+  "mnw": "တးပါဲ"
+ },
+ "checkExplained": {
+  "en": "Compare the picture on the left with the text on the right. Click any text to correct it. Everything is saved by itself.",
+  "my": "ဘယ်ဘက်က မူရင်းပုံနှင့် ညာဘက်က စာကို တိုက်ကြည့်ပါ။ မှားနေသည့် စာကို နှိပ်ပြီး ပြင်ပါ။ ပြင်သမျှကို အလိုအလျောက် သိမ်းပေးသည်။",
+  "mnw": "ပတဝ်ပတုပ်ရံၚ် ဗီုရုပ် ကုလိက်ညိ။ ယဝ်ဆဵု မဗၠေတ်မ္ဂး ဍဵုတုဲ ပလေဝ်ညိ။ အရာမပလေဝ်ဂှ် ဂိုၚ်သိပ်ကဵု အလဵုအလဵု။"
+ },
+ "choose": {
+  "en": "Choose files",
+  "my": "ဖိုင်ရွေးရန်",
+  "mnw": "ရုဲစှ် ဝှာၚ်"
+ },
+ "clearAsk": {
+  "en": "Remove all blocks of this page?",
+  "my": "ဒီစာမျက်နှာက block အားလုံးကို ဖျက်မလား။",
+  "mnw": "ပလီု Block သီုဖအိုတ် ပ္ဍဲမုက်လိက်ဏအ်ဟာ?"
+ },
+ "clearBlocks": {
+  "en": "Clear all blocks",
+  "my": "Block အားလုံး ဖျက်ရန်",
+  "mnw": "ပလီု Block သီုဖအိုတ်"
+ },
+ "clearWhy": {
+  "en": "The text of this page and your corrections go with them. Other pages are not touched.",
+  "my": "Block များနှင့်အတူ ဒီစာမျက်နှာ၏ စာနှင့် ပြင်ထားသမျှ ပျက်သွားမည်။ အခြားစာမျက်နှာများကို မထိပါ။",
+  "mnw": "လိက် ကေုာံ အရာမပလေဝ်လဝ် ပ္ဍဲမုက်လိက်ဏအ် ပလီုအာကီုရောၚ်။ မုက်လိက်တၞဟ်တအ် ဟွံပလီု။"
+ },
+ "cleared": {
+  "en": "All blocks removed.",
+  "my": "Block အားလုံး ဖျက်ပြီး။",
+  "mnw": "ပလီု Block သီုဖအိုတ်တုဲယျ။"
+ },
+ "close": {
+  "en": "Close",
+  "my": "ပိတ်ရန်",
+  "mnw": "ကၟာတ်"
+ },
+ "copied": {
+  "en": "Copied",
+  "my": "ကူးယူပြီး",
+  "mnw": "စၠောအ်ကေတ်တုဲယျ"
+ },
+ "copyText": {
+  "en": "Copy the text",
+  "my": "စာကို ကူးယူရန်",
+  "mnw": "စၠောအ်ကေတ် လိက်"
+ },
+ "cover": {
+  "en": "Cover",
+  "my": "စာအုပ်အဖုံး"
+ },
+ "coverChange": {
+  "en": "Change the picture",
+  "my": "ပုံပြောင်းရန်",
+  "mnw": "လှာဲ ဗီုရုပ်"
+ },
+ "coverFirst": {
+  "en": "First page of the book",
+  "my": "စာအုပ်၏ ပထမဆုံး စာမျက်နှာ",
+  "mnw": "မုက်လိက် ကိုပ်ကၠာအိုတ်"
+ },
+ "coverNone": {
+  "en": "No cover",
+  "my": "အဖုံး မထည့်ပါ"
+ },
+ "coverOwn": {
+  "en": "Your own picture",
+  "my": "ကိုယ်ပိုင်ပုံ"
+ },
+ "coverPick": {
+  "en": "Choose a picture",
+  "my": "ပုံရွေးရန်",
+  "mnw": "ရုဲစှ် ဗီုရုပ်"
+ },
+ "coverType": {
+  "en": "This picture cannot be used as a cover.",
+  "my": "ဒီပုံကို အဖုံးအဖြစ် သုံး၍ မရပါ။"
+ },
+ "credits": {
+  "en": "Fonts, model and data",
+  "my": "ဖောင့်၊ မော်ဒယ်နှင့် ဒေတာ"
+ },
+ "cutMargins": {
+  "en": "Leave out headers, footers and page numbers",
+  "my": "ခေါင်းစီး၊ အောက်ခြေစာနှင့် စာမျက်နှာနံပါတ်ကို ချန်ထားမည်",
+  "mnw": "ဟွံဗှ် က္ဍိုပ်မုက်လိက်၊ လိက်သၟဝ် ကေုာံ ဂၞန်မုက်လိက်"
+ },
+ "cutMarginsHint": {
+  "en": "For PDF books only. Lines that come back on every page are not read.",
+  "my": "PDF စာအုပ်များအတွက်သာ။ စာမျက်နှာတိုင်းတွင် ထပ်နေသော စာကြောင်းများကို မဖတ်ပါ။",
+  "mnw": "သွက် လိက်ကၞပ် PDF ဟေၚ်။ လိက်မတုပ်ရေၚ်သကအ် ဇၟာပ်မုက်လိက်ဂှ် ဟွံဗှ်။"
+ },
+ "degrees": {
+  "en": "{0}° clockwise",
+  "my": "လက်ယာရစ် {0}°"
+ },
+ "delete": {
+  "en": "Delete",
+  "my": "ဖျက်ရန်",
+  "mnw": "ပလီု"
+ },
+ "deleteAsk": {
+  "en": "Delete “{0}”?",
+  "my": "“{0}” ကို ဖျက်မလား။",
+  "mnw": "ပလီု “{0}” ဟာ?"
+ },
+ "deleteWhy": {
+  "en": "The copy of your files, the text and all corrections are deleted. This cannot be undone. Your original files are not touched.",
+  "my": "ထည့်ထားသော ဖိုင်မိတ္တူ၊ ဖတ်ပြီးသား စာနှင့် ပြင်ထားသမျှ အားလုံး ပျက်သွားမည်။ ပြန်ယူ၍ မရပါ။ မူရင်းဖိုင်ကိုတော့ မထိပါ။",
+  "mnw": "ဝှာၚ်မစၠောအ်လဝ်၊ လိက်မဗှ်လဝ် ကေုာံ အရာမပလေဝ်လဝ် သီုဖအိုတ် ပလီုအာရောၚ်။ ကလေၚ်ကေတ် ဟွံဂွံ။ ဝှာၚ်တမ်ရိုဟ် ဟွံပလီု။"
+ },
+ "diskProblem": {
+  "en": "The computer could not save it. Check that the disk is not full.",
+  "my": "ကွန်ပျူတာတွင် သိမ်း၍ မရပါ။ နေရာလွတ် ရှိမရှိ စစ်ပါ။"
+ },
+ "documentName": {
+  "en": "Document name",
+  "my": "စာတမ်းအမည်",
+  "mnw": "ယၟုလိက်"
+ },
+ "documents": {
+  "en": "Documents",
+  "my": "စာတမ်းများ"
+ },
+ "drawBlock": {
+  "en": "Draw block",
+  "my": "Block ဆွဲရန်",
+  "mnw": "ခၞံ Block"
+ },
+ "drawHint": {
+  "en": "Drag around the text in the picture. It is read as soon as you let go. Press Esc when you are done.",
+  "my": "ဖတ်စေလိုသော စာပေါ်တွင် mouse ဖြင့် ဖိဆွဲပါ။ လွှတ်လိုက်သည်နှင့် OCR ဖတ်မည်။ ပြီးလျှင် Esc နှိပ်ပါ။"
+ },
+ "dropFiles": {
+  "en": "or drop files here",
+  "my": "သို့မဟုတ် ဖိုင်ကို ဒီနေရာပေါ် ဆွဲထည့်ပါ",
+  "mnw": "ဟွံသေၚ်မ္ဂး စုတ်ဝှာၚ် ပ္ဍဲဒၞာဲဏအ်ညိ"
+ },
+ "dropNow": {
+  "en": "Drop the files here",
+  "my": "ဒီနေရာမှာ လွှတ်ချပါ",
+  "mnw": "စုတ် ပ္ဍဲဒၞာဲဏအ်ညိ"
+ },
+ "earlier": {
+  "en": "Move earlier",
+  "my": "ရှေ့သို့ ရွှေ့ရန်",
+  "mnw": "ပဆုဲ ကိုပ်ကၠာ"
+ },
+ "english": {
+  "en": "English",
+  "my": "အင်္ဂလိပ်",
+  "mnw": "အၚ်္ဂလိက်"
+ },
+ "epubHint": {
+  "en": "To read on phones and e-readers",
+  "my": "ဖုန်းနှင့် စာဖတ်စက်တွင် ဖတ်ရန်",
+  "mnw": "သွက်ဂွံဗှ် ပ္ဍဲဖုန်"
+ },
+ "exportAll": {
+  "en": "All pages that were read ({0})",
+  "my": "ဖတ်ပြီးသမျှ အားလုံး ({0})",
+  "mnw": "မုက်လိက်မဗှ်တုဲ သီုဖအိုတ် ({0})"
+ },
+ "exportButton": {
+  "en": "Export",
+  "my": "ဖိုင်ထုတ်ရန်",
+  "mnw": "ပတိတ် ဝှာၚ်"
+ },
+ "exportChecked": {
+  "en": "Only checked pages ({0})",
+  "my": "စစ်ပြီးသော စာမျက်နှာများသာ ({0})",
+  "mnw": "မုက်လိက်မစၟဳစၟတ်တုဲဟေၚ် ({0})"
+ },
+ "exportExplained": {
+  "en": "Choose Word, PDF, EPUB or plain text, name the file, and save it.",
+  "my": "Word, PDF, EPUB သို့မဟုတ် စာသားဖိုင်ကို ရွေး၊ အမည်ပေးပြီး သိမ်းပါ။",
+  "mnw": "ရုဲစှ် Word, PDF, EPUB ဟွံသေၚ်မ္ဂး လိက်ပလး၊ ကဵုယၟုတုဲ ဂိုၚ်သိပ်ညိ။"
+ },
+ "exportThis": {
+  "en": "Only the page you are looking at",
+  "my": "ယခု ကြည့်နေသော စာမျက်နှာသာ",
+  "mnw": "မုက်လိက်ဏအ်ဟေၚ်"
+ },
+ "exportTitle": {
+  "en": "Export",
+  "my": "ဖိုင်ထုတ်ရန်",
+  "mnw": "ပတိတ် ဝှာၚ်"
+ },
+ "exported": {
+  "en": "Saved",
+  "my": "သိမ်းပြီးပါပြီ",
+  "mnw": "ဂိုၚ်သိပ်တုဲယျ"
+ },
+ "failedDamagedModel": {
+  "en": "The OCR model is damaged. Install it again in the settings.",
+  "my": "OCR မော်ဒယ် ပျက်နေသည်။ ဆက်တင်တွင် ပြန်ထည့်ပါ။"
+ },
+ "failedMark": {
+  "en": "could not be read",
+  "my": "ဖတ်၍မရပါ",
+  "mnw": "ဗှ် ဟွံဂွံ"
+ },
+ "failedMemory": {
+  "en": "The computer's memory is full. Close other apps, then press “Continue reading”.",
+  "my": "ကွန်ပျူတာ မှတ်ဉာဏ် မလောက်ပါ။ အခြား app များကို ပိတ်ပြီး “ဆက်ဖတ်ရန်” ကို နှိပ်ပါ။",
+  "mnw": "မေမဝ်ရဳ (memory) ကောန်ပျူတာ ပေၚ်အာယျ။ ကၟာတ် app တၞဟ်တအ်တုဲ ဍဵု “ဆက်ဗှ်” ညိ။"
+ },
+ "failedNoModel": {
+  "en": "The OCR model is not installed yet. Install it, then press “Continue reading”.",
+  "my": "OCR မော်ဒယ် မထည့်ရသေးပါ။ မော်ဒယ်ကို ထည့်ပြီး “ဆက်ဖတ်ရန်” ကို နှိပ်ပါ။"
+ },
+ "failedOther": {
+  "en": "Something went wrong while reading. Press “Continue reading”. Details:",
+  "my": "စာဖတ်နေစဉ် ပြဿနာ ဖြစ်သွားသည်။ “ဆက်ဖတ်ရန်” ကို နှိပ်ပါ။ အသေးစိတ်:",
+  "mnw": "အခိၚ်မဗှ်ဒၟံၚ်ဂှ် ဒှ်ကၠုၚ် ပြသၞာမွဲ။ ဍဵု “ဆက်ဗှ်” ညိ။ ပရူဍေဟ်:"
+ },
+ "failedPage": {
+  "en": "This page could not be read. Press “Continue reading” to try again, or type the text yourself.",
+  "my": "ဒီစာမျက်နှာကို ဖတ်၍ မရပါ။ “ဆက်ဖတ်ရန်” ကို နှိပ်ပြီး ထပ်ကြိုးစားနိုင်သည်။ စာကို ကိုယ်တိုင်လည်း ရိုက်ထည့်နိုင်သည်။",
+  "mnw": "မုက်လိက်ဏအ် ဗှ် ဟွံဂွံ။ ဍဵု “ဆက်ဗှ်” တုဲ ဂစာန် မွဲဝါပၠန်ညိ။ ဟွံသေၚ်မ္ဂး တက်စုတ် လိက် ဂွံကီု။"
+ },
+ "fileDamaged": {
+  "en": "The file is damaged and cannot be opened.",
+  "my": "ဖိုင် ပျက်နေသဖြင့် ဖွင့်၍ မရပါ။",
+  "mnw": "ဝှာၚ်ပလီုဒၟံၚ်၊ ဟိုတ်ဂှ်ရ ပံက် ဟွံဂွံ။"
+ },
+ "filePassword": {
+  "en": "This PDF has a password. Add a copy without one.",
+  "my": "ဒီ PDF တွင် စကားဝှက် ပါသည်။ စကားဝှက် မပါသော မိတ္တူကို ထည့်ပါ။",
+  "mnw": "PDF ဏအ် နွံကဵု မလိက်ပၞုက် (password)။ စုတ် ဝှာၚ်မဟွံမွဲ မလိက်ပၞုက်ညိ။"
+ },
+ "fileProblem": {
+  "en": "“{0}” could not be added",
+  "my": "“{0}” ကို ထည့်၍ မရပါ"
+ },
+ "fileType": {
+  "en": "Only PDF files and pictures can be read.",
+  "my": "PDF ဖိုင်နှင့် ဓာတ်ပုံများကိုသာ ဖတ်နိုင်သည်။"
+ },
+ "find": {
+  "en": "Find",
+  "my": "ရှာမည့်စာ",
+  "mnw": "ဂၠာဲ"
+ },
+ "findButton": {
+  "en": "Find and replace",
+  "my": "ရှာဖွေ အစားထိုး",
+  "mnw": "ဂၠာဲ လှာဲ"
+ },
+ "findHint": {
+  "en": "OCR often makes the same mistake many times. Correct all of them at once.",
+  "my": "OCR အမှားသည် ထပ်ခါထပ်ခါ ဖြစ်တတ်သည်။ တစ်ကြိမ်တည်းဖြင့် အားလုံး ပြင်နိုင်သည်။",
+  "mnw": "OCR ဂှ် ဗၠေတ် မတုပ်ရေၚ်သကအ် ဂၠိုၚ်အလန် ဒှ်မာန်။ ပလေဝ် မွဲဝါဓဝ် ဂွံသီုဖအိုတ်။"
+ },
+ "findTitle": {
+  "en": "Find and replace on all pages",
+  "my": "စာမျက်နှာအားလုံးတွင် ရှာဖွေ အစားထိုးရန်",
+  "mnw": "ဂၠာဲ ကေုာံ လှာဲ ပ္ဍဲမုက်လိက် သီုဖအိုတ်"
+ },
+ "fitWidth": {
+  "en": "Fit width",
+  "my": "အကျယ်အတိုင်း ပြရန်"
+ },
+ "format": {
+  "en": "File type",
+  "my": "ဖိုင်အမျိုးအစား",
+  "mnw": "ဂကူဝှာၚ်"
+ },
+ "found": {
+  "en": "Found {0} times on {1} pages",
+  "my": "{1} မျက်နှာတွင် {0} နေရာ တွေ့သည်",
+  "mnw": "ဆဵု {0} ဒၞာဲ ပ္ဍဲ {1} မုက်လိက်"
+ },
+ "foundNone": {
+  "en": "Not found",
+  "my": "မတွေ့ပါ",
+  "mnw": "ဂၠာဲ ဟွံဆဵု"
+ },
+ "freeHint": {
+  "en": "Text may be missing here. Click to read it",
+  "my": "ဒီနေရာက စာ ကျန်နေနိုင်သည်။ နှိပ်လျှင် OCR ဖတ်ပေးမည်",
+  "mnw": "ပ္ဍဲဒၞာဲဏအ် လိက်ဟွံပါလုပ် ဒှ်မာန်။ ယဝ်ဍဵုမ္ဂး OCR ဗှ်ကဵုရောၚ်"
+ },
+ "general": {
+  "en": "General",
+  "my": "အထွေထွေ"
+ },
+ "goOn": {
+  "en": "Continue reading",
+  "my": "ဆက်ဖတ်ရန်",
+  "mnw": "ဆက်ဗှ်"
+ },
+ "heading": {
+  "en": "Heading",
+  "my": "ခေါင်းစဉ်",
+  "mnw": "က္ဍိုပ်လိက်"
+ },
+ "help": {
+  "en": "How to use",
+  "my": "အသုံးပြုပုံ",
+  "mnw": "အရီုအဗၚ်"
+ },
+ "hero": {
+  "en": "Turn the Mon text in books and photos into text you can edit",
+  "my": "စာအုပ်နဲ့ ဓာတ်ပုံထဲက မွန်စာကို ပြင်လို့ရတဲ့ စာသားအဖြစ် ပြောင်းပေးသည်",
+  "mnw": "ပြံၚ်လှာဲ လိက်မန် ပ္ဍဲလိက်ကၞပ် ကေုာံ ဗီုရုပ် နဒဒှ် လိက်မပလေဝ်ဂွံ"
+ },
+ "home": {
+  "en": "Home",
+  "my": "ပင်မစာမျက်နှာ",
+  "mnw": "မုက်လိက်တမ်"
+ },
+ "hours": {
+  "en": "{0} h {1} min",
+  "my": "{0} နာရီ {1} မိနစ်",
+  "mnw": "{0} နာဍဳ {1} မိနေတ်"
+ },
+ "italic": {
+  "en": "Italic",
+  "my": "စာလုံးစောင်း",
+  "mnw": "မလိက်ဓစေၚ်"
+ },
+ "joinPrevious": {
+  "en": "Join with previous",
+  "my": "အပေါ်နှင့် ပေါင်းရန်",
+  "mnw": "ပံၚ် ကုလတူ"
+ },
+ "keyJoin": {
+  "en": "At the start of a paragraph: join it with the previous one",
+  "my": "စာပိုဒ်အစတွင် နှိပ်လျှင် အပေါ်နှင့် ပေါင်းရန်"
+ },
+ "keyPage": {
+  "en": "Change the page",
+  "my": "စာမျက်နှာ ပြောင်းရန်"
+ },
+ "keySplit": {
+  "en": "Split a paragraph",
+  "my": "စာပိုဒ်ခွဲရန်"
+ },
+ "keyStyle": {
+  "en": "Make the selected text bold / italic",
+  "my": "ရွေးထားသော စာကို စာလုံးထူ / စာလုံးစောင်း လုပ်ရန်"
+ },
+ "kinds": {
+  "en": "PDF, PNG, JPEG, HEIC or TIFF. You can choose several at once.",
+  "my": "PDF, PNG, JPEG, HEIC, TIFF။ ဖိုင်အများကြီးကို တစ်ခါတည်း ရွေးနိုင်သည်။"
+ },
+ "language": {
+  "en": "Language",
+  "my": "ဘာသာစကား",
+  "mnw": "အရေဝ်ဘာသာ"
+ },
+ "largerText": {
+  "en": "Larger text",
+  "my": "စာလုံးကြီးရန်",
+  "mnw": "မလိက် ဇၞော်"
+ },
+ "later": {
+  "en": "Move later",
+  "my": "နောက်သို့ ရွှေ့ရန်",
+  "mnw": "ပဆုဲ ဂတ"
+ },
+ "loading": {
+  "en": "Opening the OCR model…",
+  "my": "OCR မော်ဒယ်ကို ဖွင့်နေသည်…",
+  "mnw": "ပံက်ဒၟံၚ် မဝ်ဒေလ် OCR…"
+ },
+ "making": {
+  "en": "Making the file…",
+  "my": "ဖိုင် ပြုလုပ်နေသည်…",
+  "mnw": "ခၞံဒၟံၚ် ဝှာၚ်…"
+ },
+ "markDone": {
+  "en": "Page is checked",
+  "my": "စစ်ပြီးပါပြီ",
+  "mnw": "စၟဳစၟတ်တုဲယျ"
+ },
+ "markHint": {
+  "en": "Marks the page as checked and opens the next one",
+  "my": "စစ်ပြီးကြောင်း မှတ်ပြီး နောက်စာမျက်နှာသို့ သွားမည်",
+  "mnw": "ကဵုစၟတ် ဒဒှ်စၟဳစၟတ်တုဲ ကေုာံ အာ မုက်လိက်ဂတ"
+ },
+ "minutes": {
+  "en": "{0} minutes",
+  "my": "{0} မိနစ်",
+  "mnw": "{0} မိနေတ်"
+ },
+ "minutes.one": {
+  "en": "1 minute"
+ },
+ "modelAutomatic": {
+  "en": "Look for a new model once a day",
+  "my": "တစ်နေ့တစ်ကြိမ် မော်ဒယ်အသစ် ရှိမရှိ စစ်မည်"
+ },
+ "modelBack": {
+  "en": "Go back to {0}",
+  "my": "{0} သို့ ပြန်ပြောင်းရန်"
+ },
+ "modelBackWhy": {
+  "en": "Use the older model if the new one reads your books less well.",
+  "my": "မော်ဒယ်အသစ်က သင့်စာအုပ်များကို ပိုမှားဖတ်လျှင် အဟောင်းကို ပြန်သုံးပါ။"
+ },
+ "modelDamaged": {
+  "en": "The model was damaged on the way and has been thrown away. Try again.",
+  "my": "ဒေါင်းလုဒ်လုပ်ထားသော မော်ဒယ် ပျက်နေသဖြင့် ဖယ်ထုတ်ပြီး။ ထပ်ကြိုးစားပါ။"
+ },
+ "modelDiskFull": {
+  "en": "There is not enough space on the disk. Free about 3 GB, then try again.",
+  "my": "ကွန်ပျူတာတွင် နေရာလွတ် မလောက်ပါ။ 3 GB ခန့် ရှင်းပြီး ထပ်ကြိုးစားပါ။"
+ },
+ "modelDownload": {
+  "en": "Download the model",
+  "my": "မော်ဒယ်ကို ဒေါင်းလုဒ်လုပ်ရန်"
+ },
+ "modelDownloading": {
+  "en": "Downloading the model: {0}%",
+  "my": "မော်ဒယ်ကို ဒေါင်းလုဒ်လုပ်နေသည်: {0}%"
+ },
+ "modelInstalled": {
+  "en": "Installed on {0}",
+  "my": "{0} တွင် ထည့်ထားသည်"
+ },
+ "modelLook": {
+  "en": "Look for a new model",
+  "my": "မော်ဒယ်အသစ် ရှိမရှိ စစ်ရန်"
+ },
+ "modelLooking": {
+  "en": "Looking for the newest model…",
+  "my": "နောက်ဆုံးထွက် မော်ဒယ်ကို ရှာနေသည်…"
+ },
+ "modelNeeded": {
+  "en": "First, get the model that reads Mon",
+  "my": "ပထမဆုံး မွန်စာဖတ်ပေးမည့် မော်ဒယ်ကို ထည့်ပါ"
+ },
+ "modelNeededWhy": {
+  "en": "It is downloaded once (1.4 GB). After that, the app reads without the internet.",
+  "my": "တစ်ကြိမ်သာ ဒေါင်းလုဒ်လုပ်ရသည် (1.4 GB)။ ပြီးလျှင် အင်တာနက်မရှိလည်း ဖတ်နိုင်သည်။"
+ },
+ "modelNeedsApp": {
+  "en": "The new model needs a newer version of this app. Your present model keeps working.",
+  "my": "မော်ဒယ်အသစ်အတွက် App အသစ် လိုသည်။ လက်ရှိ မော်ဒယ်ကို ဆက်သုံးနိုင်သည်။"
+ },
+ "modelNewest": {
+  "en": "You have the newest model.",
+  "my": "နောက်ဆုံးထွက် မော်ဒယ် ဖြစ်ပါသည်။"
+ },
+ "modelNone": {
+  "en": "Not installed",
+  "my": "မထည့်ရသေးပါ"
+ },
+ "modelOffline": {
+  "en": "There is no internet connection, or it was interrupted. Try again: the download continues where it stopped.",
+  "my": "အင်တာနက် မရှိပါ သို့မဟုတ် ပြတ်သွားသည်။ ထပ်ကြိုးစားပါ။ ရပ်သွားသည့် နေရာမှ ဆက်ဒေါင်းပါမည်။"
+ },
+ "modelPreparing": {
+  "en": "Checking the model and preparing it for this Mac…",
+  "my": "မော်ဒယ်ကို စစ်ဆေးပြီး ဒီ Mac အတွက် ပြင်ဆင်နေသည်…"
+ },
+ "modelServer": {
+  "en": "The model could not be fetched from Hugging Face ({0}). Try again later.",
+  "my": "Hugging Face မှ မော်ဒယ်ကို ယူ၍ မရပါ ({0})။ နောက်မှ ထပ်ကြိုးစားပါ။"
+ },
+ "modelTitle": {
+  "en": "OCR model",
+  "my": "OCR မော်ဒယ်",
+  "mnw": "မဝ်ဒေလ် OCR"
+ },
+ "modelUpdate": {
+  "en": "A new OCR model is available: {0}",
+  "my": "OCR မော်ဒယ်အသစ် ထွက်ပြီ: {0}"
+ },
+ "modelUpdateButton": {
+  "en": "Update the model",
+  "my": "မော်ဒယ်အသစ် ထည့်ရန်"
+ },
+ "modelUpdateWhy": {
+  "en": "You can keep reading while it downloads. The app does not have to be installed again.",
+  "my": "ဒေါင်းလုဒ်လုပ်နေစဉ် စာဆက်ဖတ်နိုင်သည်။ App ကို ပြန်သွင်းစရာ မလိုပါ။"
+ },
+ "mon": {
+  "en": "Mon",
+  "my": "မွန်",
+  "mnw": "မန်"
+ },
+ "moreFiles": {
+  "en": "Add more files",
+  "my": "ဖိုင်ထပ်ထည့်ရန်",
+  "mnw": "စုတ် ဝှာၚ်ပၠန်"
+ },
+ "morePage": {
+  "en": "More for this page",
+  "my": "ဒီစာမျက်နှာအတွက် နောက်ထပ်",
+  "mnw": "သွက် မုက်လိက်ဏအ်"
+ },
+ "moveDown": {
+  "en": "Move down",
+  "my": "အောက်ရွှေ့",
+  "mnw": "ပဆုဲ သၟဝ်"
+ },
+ "moveUp": {
+  "en": "Move up",
+  "my": "အပေါ်ရွှေ့",
+  "mnw": "ပဆုဲ လတူ"
+ },
+ "needsLook": {
+  "en": "look closely",
+  "my": "သေချာစစ်ရန်",
+  "mnw": "စၟဳစၟတ်ညိ"
+ },
+ "newPages": {
+  "en": "Start each original page on a new page",
+  "my": "မူရင်း စာမျက်နှာတစ်ခုစီကို စာမျက်နှာအသစ်မှ စမည်",
+  "mnw": "စ မုက်လိက်တၟိ ဇၟာပ်မုက်လိက်တမ်ရိုဟ်"
+ },
+ "next": {
+  "en": "Next",
+  "my": "ရှေ့ဆက်ရန်",
+  "mnw": "ဆက်"
+ },
+ "nextPage": {
+  "en": "Next",
+  "my": "နောက်",
+  "mnw": "မုက်လိက်ဂတ"
+ },
+ "noDocuments": {
+  "en": "No documents yet. Add a file to start.",
+  "my": "စာတမ်း မရှိသေးပါ။ ဖိုင်တစ်ခု ထည့်ပြီး စတင်ပါ။",
+  "mnw": "လိက် ဟွံမွဲဏီ။ စုတ်ဝှာၚ်မွဲတုဲ စညိ။"
+ },
+ "noText": {
+  "en": "There is no text to export yet.",
+  "my": "ထုတ်ရန် စာ မရှိသေးပါ။"
+ },
+ "notReadYet": {
+  "en": "not read yet",
+  "my": "မဖတ်ရသေးပါ",
+  "mnw": "ဟွံဗှ်ဏီ"
+ },
+ "open": {
+  "en": "Open",
+  "my": "ဖွင့်ရန်"
+ },
+ "optional": {
+  "en": "optional",
+  "my": "မထည့်လည်း ရသည်",
+  "mnw": "ဟွံစုတ်လေဝ် ဂွံ"
+ },
+ "original": {
+  "en": "Original",
+  "my": "မူရင်းပုံ",
+  "mnw": "ဗီုရုပ်တမ်ရိုဟ်"
+ },
+ "page": {
+  "en": "Page {0}",
+  "my": "စာမျက်နှာ {0}",
+  "mnw": "မုက်လိက် {0}"
+ },
+ "pageList": {
+  "en": "Pages",
+  "my": "စာမျက်နှာများ",
+  "mnw": "မုက်လိက်ဂမၠိုၚ်"
+ },
+ "pageNumbers": {
+  "en": "Page numbers",
+  "my": "စာမျက်နှာ နံပါတ်များ",
+  "mnw": "ဂၞန်မုက်လိက်"
+ },
+ "pages": {
+  "en": "{0} pages",
+  "my": "{0} မျက်နှာ",
+  "mnw": "{0} မုက်လိက်"
+ },
+ "pages.one": {
+  "en": "1 page"
+ },
+ "pagesExplained": {
+  "en": "For a PDF, choose all pages or only the ones you need. Try a few pages of a large book first. You can add the rest later.",
+  "my": "PDF ဖြစ်လျှင် အားလုံး သို့မဟုတ် လိုသည့် စာမျက်နှာများကိုသာ ရွေးပါ။ စာအုပ်ကြီးဆိုလျှင် စာမျက်နှာ အနည်းငယ်ဖြင့် အရင်စမ်းပါ။ ကျန်တာကို နောက်မှ ထပ်ရွေးနိုင်သည်။",
+  "mnw": "ယဝ်ဒှ် PDF မ္ဂး ရုဲစှ် မုက်လိက် သီုဖအိုတ် ဟွံသေၚ်မ္ဂး မုက်လိက်မမိက်ဂွံဟေၚ်ညိ။ သွက် လိက်ကၞပ်ဇၞော် စမ်ရံၚ် နကဵု မုက်လိက်ညိည ကိုပ်ကၠာညိ။ လက္ကရဴဂှ် ရုဲစှ်ပၠန် ဂွံ။"
+ },
+ "paragraph": {
+  "en": "Paragraph {0}",
+  "my": "စာပိုဒ် {0}",
+  "mnw": "ပိုဒ်လိက် {0}"
+ },
+ "pause": {
+  "en": "Pause",
+  "my": "ခဏရပ်ရန်",
+  "mnw": "ဒေါံလဝ်"
+ },
+ "pausedLine": {
+  "en": "Paused. {0} of {1} pages ready",
+  "my": "ရပ်ထားသည်။ {1} မျက်နှာအနက် {0} မျက်နှာ ဖတ်ပြီး",
+  "mnw": "ဒေါံလဝ်။ ဗှ်တုဲ {0} / {1} မုက်လိက်"
+ },
+ "pausing": {
+  "en": "Stops when the pages being read are ready.",
+  "my": "ဖတ်လက်စ စာမျက်နှာများ ပြီးလျှင် ရပ်မည်။",
+  "mnw": "မုက်လိက်မဗှ်ဒၟံၚ်ဂှ် ယဝ်တုဲမ္ဂး ဒေါံရောၚ်။"
+ },
+ "pdfHint": {
+  "en": "To print and share",
+  "my": "ပုံနှိပ်ရန်၊ မျှဝေရန်",
+  "mnw": "သွက်ဂွံ print ကေုာံ ပလံၚ်"
+ },
+ "pickHint": {
+  "en": "Click a page to choose it. Hold Shift to choose a range.",
+  "my": "ပုံကို နှိပ်ပြီး ရွေးပါ။ Shift နှိပ်ထားပြီး နှိပ်လျှင် အတွဲလိုက် ရွေးနိုင်သည်။",
+  "mnw": "ဍဵု ဗီုရုပ်တုဲ ရုဲစှ်ညိ။ ဍဵုလဝ် Shift မ္ဂး ရုဲစှ် အဆက်ဆက် ဂွံ။"
+ },
+ "pictures": {
+  "en": "Pictures",
+  "my": "ဓာတ်ပုံများ",
+  "mnw": "ဗီုရုပ်ဂမၠိုၚ်"
+ },
+ "placing": {
+  "en": "Finding the paragraphs in the picture…",
+  "my": "ပုံထဲမှာ စာပိုဒ်နေရာများကို ရှာနေသည်…",
+  "mnw": "ဂၠာဲဒၟံၚ် ဒၞာဲပိုဒ်လိက် ပ္ဍဲဗီုရုပ်…"
+ },
+ "plainText": {
+  "en": "Plain text",
+  "my": "Plain text",
+  "mnw": "လိက်ပလး"
+ },
+ "previousPage": {
+  "en": "Previous",
+  "my": "ယခင်",
+  "mnw": "မုက်လိက်ကိုပ်ကၠာ"
+ },
+ "privacy": {
+  "en": "Your files are read and kept on this Mac. They are never uploaded.",
+  "my": "သင့်ဖိုင်များကို ဒီ Mac ထဲမှာပဲ ဖတ်ပြီး သိမ်းသည်။ အင်တာနက်ပေါ် မတင်ပါ။"
+ },
+ "rangeBad": {
+  "en": "Check the page numbers. Write pages from 1 to {0} like this: 1-10, 15",
+  "my": "စာမျက်နှာ နံပါတ် မမှန်ပါ။ ၁ မှ {0} အတွင်း 1-10, 15 ပုံစံဖြင့် ရေးပါ။",
+  "mnw": "ဂၞန်မုက်လိက် ဟွံဒး။ စနူ ၁ စဵုကဵု {0} ချူ ဗီု 1-10, 15 ညိ။"
+ },
+ "rangeHint": {
+  "en": "For example 1-10, 15",
+  "my": "ဥပမာ 1-10, 15"
+ },
+ "rangeNone": {
+  "en": "Choose at least one page.",
+  "my": "စာမျက်နှာ အနည်းဆုံး တစ်ခု ရွေးပါ။",
+  "mnw": "ရုဲစှ် မုက်လိက် အောန်အိုတ် မွဲညိ။"
+ },
+ "readMark": {
+  "en": "read",
+  "my": "ဖတ်ပြီး",
+  "mnw": "ဗှ်တုဲ"
+ },
+ "readingLine": {
+  "en": "{0} of {1} pages ready",
+  "my": "{1} မျက်နှာအနက် {0} မျက်နှာ ဖတ်ပြီး",
+  "mnw": "ဗှ်တုဲ {0} / {1} မုက်လိက်"
+ },
+ "redo": {
+  "en": "Redo",
+  "my": "ပြန်လုပ်ရန်",
+  "mnw": "ကၠောန်ပၠန်"
+ },
+ "removeFile": {
+  "en": "Remove",
+  "my": "ဖယ်ရန်",
+  "mnw": "ပတိတ်"
+ },
+ "removeFileAsk": {
+  "en": "Remove this file?",
+  "my": "ဒီဖိုင်ကို ဖယ်မလား။",
+  "mnw": "ပတိတ် ဝှာၚ်ဏအ်ဟာ?"
+ },
+ "removeFileWhy": {
+  "en": "The text that was read from it, and your corrections, are deleted too.",
+  "my": "ဒီဖိုင်မှ ဖတ်ထားသော စာနှင့် ပြင်ထားသမျှလည်း ပျက်သွားမည်။",
+  "mnw": "လိက်မဗှ်လဝ် ကေုာံ အရာမပလေဝ်လဝ် ပ္ဍဲဝှာၚ်ဏအ် ပလီုအာကီုရောၚ်။"
+ },
+ "removeParagraph": {
+  "en": "Remove",
+  "my": "ဖယ်ရန်",
+  "mnw": "ပတိတ်"
+ },
+ "removed": {
+  "en": "Paragraph removed.",
+  "my": "စာပိုဒ်ကို ဖယ်ပြီး။",
+  "mnw": "ပတိတ် ပိုဒ်လိက်တုဲယျ။"
+ },
+ "rename": {
+  "en": "Rename",
+  "my": "အမည်ပြောင်းရန်"
+ },
+ "replaceAll": {
+  "en": "Replace all {0}",
+  "my": "{0} နေရာလုံး အစားထိုးရန်",
+  "mnw": "လှာဲ သီုဖအိုတ် ({0})"
+ },
+ "replaceWith": {
+  "en": "Replace with",
+  "my": "အစားထိုးမည့်စာ",
+  "mnw": "လှာဲ နကဵု"
+ },
+ "replaced": {
+  "en": "{0} replaced.",
+  "my": "{0} နေရာ အစားထိုးပြီး။",
+  "mnw": "လှာဲတုဲ {0} ဒၞာဲ။"
+ },
+ "replacedNone": {
+  "en": "Nothing was replaced.",
+  "my": "ဘာမှ မအစားထိုးရပါ။"
+ },
+ "restore": {
+  "en": "Go back to the text as it was read",
+  "my": "မူလဖတ်ထားသော စာသို့ ပြန်သွားရန်",
+  "mnw": "ကလေၚ်အာ လိက်မဗှ်လဝ် ကိုပ်ကၠာ"
+ },
+ "restoreAsk": {
+  "en": "Go back to the text as it was read?",
+  "my": "မူလဖတ်ထားသော စာသို့ ပြန်သွားမလား။",
+  "mnw": "ကလေၚ်အာ လိက်မဗှ်လဝ် ကိုပ်ကၠာဟာ?"
+ },
+ "restoreGo": {
+  "en": "Go back",
+  "my": "ပြန်သွားရန်",
+  "mnw": "ကလေၚ်အာ"
+ },
+ "restoreWhy": {
+  "en": "Your corrections on this page are deleted.",
+  "my": "ဒီစာမျက်နှာတွင် ပြင်ထားသမျှ ပျက်သွားမည်။",
+  "mnw": "အရာမပလေဝ်လဝ် ပ္ဍဲမုက်လိက်ဏအ် ပလီုအာရောၚ်။"
+ },
+ "reveal": {
+  "en": "Show in Finder",
+  "my": "Finder တွင် ပြရန်"
+ },
+ "save": {
+  "en": "Save",
+  "my": "သိမ်းရန်",
+  "mnw": "ဂိုၚ်သိပ်"
+ },
+ "saved": {
+  "en": "Saved",
+  "my": "သိမ်းပြီး",
+  "mnw": "ဂိုၚ်သိပ်တုဲ"
+ },
+ "saving": {
+  "en": "Saving…",
+  "my": "သိမ်းနေသည်…",
+  "mnw": "ဂိုၚ်သိပ်ဒၟံၚ်…"
+ },
+ "selectDocument": {
+  "en": "Choose a document, or add files",
+  "my": "စာတမ်းတစ်ခု ရွေးပါ သို့မဟုတ် ဖိုင်ထည့်ပါ"
+ },
+ "settings": {
+  "en": "Settings",
+  "my": "ဆက်တင်"
+ },
+ "setupTitle": {
+  "en": "Choose the pages to read",
+  "my": "ဖတ်လိုသော စာမျက်နှာများကို ရွေးပါ",
+  "mnw": "ရုဲစှ် မုက်လိက် မမိက်ဂွံဗှ်ညိ"
+ },
+ "shortcuts": {
+  "en": "Keyboard shortcuts",
+  "my": "ကီးဘုတ်အတိုကောက်များ"
+ },
+ "showBlocks": {
+  "en": "Show blocks",
+  "my": "Block များ ပြရန်",
+  "mnw": "ထ္ၜး Block"
+ },
+ "smallerText": {
+  "en": "Smaller text",
+  "my": "စာလုံးသေးရန်",
+  "mnw": "မလိက် ဍောတ်"
+ },
+ "somePages": {
+  "en": "Choose pages",
+  "my": "စာမျက်နှာရွေးမည်",
+  "mnw": "ရုဲစှ် မုက်လိက်"
+ },
+ "start": {
+  "en": "Start reading",
+  "my": "စာဖတ်ရန် စတင်မည်",
+  "mnw": "စ ဗှ်လိက်"
+ },
+ "stateCheck": {
+  "en": "{0} of {1} pages checked",
+  "my": "{1} မျက်နှာအနက် {0} မျက်နှာ စစ်ပြီး",
+  "mnw": "စၟဳစၟတ်တုဲ {0} / {1} မုက်လိက်"
+ },
+ "stateFailed": {
+  "en": "Reading stopped",
+  "my": "ဖတ်၍ မပြီးပါ",
+  "mnw": "ဗှ် ဟွံတုဲ"
+ },
+ "stateNew": {
+  "en": "Not read yet",
+  "my": "စာမဖတ်ရသေးပါ",
+  "mnw": "ဟွံဗှ်ဏီ"
+ },
+ "statePaused": {
+  "en": "Paused, {0} of {1} pages ready",
+  "my": "ရပ်ထားသည်၊ {1} မျက်နှာအနက် {0} မျက်နှာ ပြီး",
+  "mnw": "ဒေါံလဝ်၊ တုဲ {0} / {1} မုက်လိက်"
+ },
+ "stateReading": {
+  "en": "Reading, {0} of {1} pages ready",
+  "my": "ဖတ်နေသည်၊ {1} မျက်နှာအနက် {0} မျက်နှာ ပြီး",
+  "mnw": "ဗှ်ဒၟံၚ်၊ တုဲ {0} / {1} မုက်လိက်"
+ },
+ "stateWaiting": {
+  "en": "Waiting for another document",
+  "my": "ရှေ့က စာတမ်း ပြီးသည်ကို စောင့်နေသည်",
+  "mnw": "မၚ်ဒၟံၚ် လိက်မနွံကိုပ်ကၠာ"
+ },
+ "stepAdd": {
+  "en": "Add files",
+  "my": "ဖိုင်ထည့်ရန်",
+  "mnw": "စုတ် ဝှာၚ်"
+ },
+ "stepCheck": {
+  "en": "Check and correct",
+  "my": "စစ်ဆေးပြင်ဆင်ရန်",
+  "mnw": "စၟဳစၟတ် ပလေဝ်"
+ },
+ "stepExport": {
+  "en": "Export",
+  "my": "ဖိုင်ထုတ်ရန်",
+  "mnw": "ပတိတ် ဝှာၚ်"
+ },
+ "stepPages": {
+  "en": "Choose pages",
+  "my": "စာမျက်နှာရွေးရန်",
+  "mnw": "ရုဲစှ် မုက်လိက်"
+ },
+ "textHint": {
+  "en": "Only the letters",
+  "my": "စာသားသက်သက်",
+  "mnw": "လိက်ဟေၚ်"
+ },
+ "textOnly": {
+  "en": "Text and tables are exported. Photos and columns of the original are not included.",
+  "my": "စာသားနှင့် ဇယားကိုသာ ထုတ်ပေးသည်။ မူရင်းထဲက ဓာတ်ပုံနှင့် စာကော်လံ အနေအထား မပါပါ။",
+  "mnw": "ပတိတ် လိက် ကေုာံ ဇယာဟေၚ်။ ဗီုရုပ် ဟွံပါလုပ်။"
+ },
+ "textPanel": {
+  "en": "Text",
+  "my": "ဖတ်ထားသော စာ",
+  "mnw": "လိက်မဗှ်လဝ်"
+ },
+ "textSize": {
+  "en": "Text size",
+  "my": "စာလုံးအရွယ်"
+ },
+ "timeLeft": {
+  "en": "about {0} left",
+  "my": "{0}ခန့် ကျန်",
+  "mnw": "ဆက်ဗှ် ဗွိုၚ် {0}ပၠန်"
+ },
+ "toEditor": {
+  "en": "Go to the text",
+  "my": "စစ်ဆေးရန် သွားမည်",
+  "mnw": "အာ စၟဳစၟတ်"
+ },
+ "toRead": {
+  "en": "{0} pages to read",
+  "my": "ဖတ်ရန် {0} မျက်နှာ",
+  "mnw": "သွက်ဂွံဗှ် {0} မုက်လိက်"
+ },
+ "toRead.one": {
+  "en": "1 page to read"
+ },
+ "tryAgain": {
+  "en": "Try again",
+  "my": "ထပ်ကြိုးစားရန်"
+ },
+ "turn": {
+  "en": "Turn",
+  "my": "လှည့်ရန်"
+ },
+ "typeHere": {
+  "en": "Type the text here",
+  "my": "စာကို ဒီမှာ ရိုက်ထည့်ပါ",
+  "mnw": "တက်စုတ် လိက် ပ္ဍဲဒၞာဲဏအ်"
+ },
+ "underOneMinute": {
+  "en": "less than a minute",
+  "my": "၁ မိနစ်ထက် နည်း",
+  "mnw": "အောန်နူ ၁ မိနေတ်"
+ },
+ "undo": {
+  "en": "Undo",
+  "my": "နောက်ပြန်ဆုတ်ရန်",
+  "mnw": "ကလေၚ်"
+ },
+ "undoIt": {
+  "en": "Undo",
+  "my": "ပြန်ထားရန်",
+  "mnw": "ကလေၚ်စုတ်"
+ },
+ "unknown": {
+  "en": "Unexpected problem: {0}",
+  "my": "မမျှော်လင့်သော ပြဿနာ: {0}"
+ },
+ "unmark": {
+  "en": "Remove the check mark",
+  "my": "စစ်ပြီး အမှတ်ကို ဖြုတ်ရန်",
+  "mnw": "ပတိတ် စၟတ် စၟဳစၟတ်တုဲ"
+ },
+ "unsaved": {
+  "en": "Not saved yet",
+  "my": "မသိမ်းရသေးပါ",
+  "mnw": "ဟွံဂိုၚ်သိပ်ဏီ"
+ },
+ "version": {
+  "en": "Version {0}",
+  "my": "ဗားရှင်း {0}"
+ },
+ "waitingAgain": {
+  "en": "This page is being read again.",
+  "my": "ဒီစာမျက်နှာကို ပြန်ဖတ်နေသည်။",
+  "mnw": "ကလေၚ်ဗှ်ဒၟံၚ် မုက်လိက်ဏအ်။"
+ },
+ "waitingDraw": {
+  "en": "To read only this page first, press “Draw block” and drag around its text.",
+  "my": "ဒီစာမျက်နှာကိုပဲ အရင်ဖတ်လိုလျှင် “Block ဆွဲရန်” ကို နှိပ်ပြီး ပုံပေါ်တွင် ဆွဲပါ။",
+  "mnw": "ယဝ်မိက်ဂွံဗှ် မုက်လိက်ဏအ် ကိုပ်ကၠာမ္ဂး ဍဵု “ခၞံ Block” တုဲ ခၞံ ပ္ဍဲလတူဗီုရုပ်ညိ။"
+ },
+ "waitingLine": {
+  "en": "Starts when the document before it is ready.",
+  "my": "ရှေ့က စာတမ်း ဖတ်ပြီးသည်နှင့် စတင်မည်။",
+  "mnw": "လိက်မနွံကိုပ်ကၠာဂှ် ယဝ်တုဲမ္ဂး စဗှ်ရောၚ်။"
+ },
+ "waitingPage": {
+  "en": "This page has not been read yet.",
+  "my": "ဒီစာမျက်နှာကို မဖတ်ရသေးပါ။",
+  "mnw": "မုက်လိက်ဏအ် ဟွံဗှ်ဏီ။"
+ },
+ "warnCheck": {
+  "en": "{0} pages are not checked yet.",
+  "my": "{0} မျက်နှာကို မစစ်ရသေးပါ။",
+  "mnw": "{0} မုက်လိက် ဟွံစၟဳစၟတ်ဏီ။"
+ },
+ "warnWaiting": {
+  "en": "{0} pages are not read yet, so they are not included.",
+  "my": "{0} မျက်နှာ မဖတ်ရသေးသဖြင့် မပါသေးပါ။",
+  "mnw": "{0} မုက်လိက် ဟွံဗှ်ဏီ၊ ဟိုတ်ဂှ်ရ ဟွံပါလုပ်ဏီ။"
+ },
+ "welcomeExplained": {
+  "en": "It reads the Mon text in a PDF book or a photo and turns it into text you can edit. There are four steps.",
+  "my": "စာအုပ် PDF သို့မဟုတ် ဓာတ်ပုံထဲက မွန်စာကို ကွန်ပျူတာက ဖတ်ပေးပြီး ပြင်လို့ရတဲ့ စာသားအဖြစ် ပြောင်းပေးသည်။ အဆင့် ၄ ဆင့်သာ ရှိသည်။",
+  "mnw": "ကောန်ပျူတာ ဗှ်ကဵု လိက်မန် ပ္ဍဲလိက်ကၞပ် PDF ဟွံသေၚ်မ္ဂး ဗီုရုပ်တုဲ ပြံၚ်လှာဲကဵု နဒဒှ် လိက်မပလေဝ်ဂွံ။ နွံ ၄ ကဆံၚ်ဟေၚ်။"
+ },
+ "whichPages": {
+  "en": "Pages",
+  "my": "ပါဝင်မည့် စာမျက်နှာများ",
+  "mnw": "မုက်လိက်ဂမၠိုၚ်"
+ },
+ "wordHint": {
+  "en": "To keep editing",
+  "my": "ဆက်လက် ပြင်ဆင်ရန်",
+  "mnw": "သွက်ဂွံ ဆက်ပလေဝ်"
+ },
+ "year": {
+  "en": "Year",
+  "my": "ခုနှစ်",
+  "mnw": "သၞာံ"
+ },
+ "yearHint": {
+  "en": "for example 2015",
+  "my": "ဥပမာ ၂၀၁၅"
+ },
+ "yearWrong": {
+  "en": "Write the year with up to four digits, for example 2015.",
+  "my": "ခုနှစ်ကို ဂဏန်း ၄ လုံးအထိသာ ရေးပါ။ ဥပမာ ၂၀၁၅"
+ },
+ "zoomIn": {
+  "en": "Zoom in",
+  "my": "ပုံချဲ့ရန်",
+  "mnw": "ထ္ၜး ဇၞော်"
+ },
+ "zoomOut": {
+  "en": "Zoom out",
+  "my": "ပုံချုံ့ရန်",
+  "mnw": "ထ္ၜး ဍောတ်"
+ }
+}

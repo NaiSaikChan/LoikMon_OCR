@@ -1,0 +1,29 @@
+import MonCore
+import SwiftUI
+
+struct AboutView: View {
+    @Environment(\.words) private var words
+    private static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+
+    var body: some View {
+        Form {
+            LabeledContent("Loik Mon OCR") { Text(words[.version, Self.version]) }
+            Label(words[.privacy], systemImage: "lock.fill")
+            Section(words[.credits]) {
+                credit("Surya LoikMon OCR", "Surya OCR 2.5, Datalab · OpenRAIL-M", "https://huggingface.co/saikchan/surya-mon-ocr")
+                credit("Pyidaungsu, Padauk", "SIL Open Font License 1.1", "https://openfontlicense.org")
+                credit("MLX Swift", "MIT, Apple", "https://github.com/ml-explore/mlx-swift")
+                credit("mnw.wikipedia.org", "CC BY-SA 4.0", "https://mnw.wikipedia.org")
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func credit(_ name: String, _ about: String, _ address: String) -> some View {
+        LabeledContent {
+            Text(about).foregroundStyle(.secondary)
+        } label: {
+            if let url = URL(string: address) { Link(name, destination: url) }
+        }
+    }
+}

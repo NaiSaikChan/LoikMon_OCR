@@ -1,0 +1,136 @@
+import Foundation
+
+/// A Word document.
+public enum WordExport {
+    private static let head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+    private static let office = "http://schemas.openxmlformats.org/officeDocument/2006"
+    private static let package = "http://schemas.openxmlformats.org/package/2006"
+    private static let drawing = "http://schemas.openxmlformats.org/drawingml/2006"
+    private static let word = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"\(office)/relationships\""
+    private static let sheet = (width: 595.28, height: 841.89)  // A4 in points
+    private static let textWidth = 9298  // between the margins, in twentieths of a point
+
+    /// Word wants the first 32 bytes of an embedded font mixed with its key (ECMA-376, 17.8.1).
+    static func hidden(font: Data, key: UUID) -> Data {
+        let bytes = withUnsafeBytes(of: key.uuid) { Array($0.reversed()) }
+        return Data(font.enumerated().prefix(32).map { $1 ^ bytes[$0 % 16] }) + font.dropFirst(32)
+    }
+
+    /// The text with its line breaks, bold and italic. Mon letters look at the settings that end in Cs.
+    private static func runs(_ text: String) -> String {
+        StyledPiece.pieces(of: text).map { piece in
+            let look = (piece.bold ? "<w:b/><w:bCs/>" : "") + (piece.italic ? "<w:i/><w:iCs/>" : "")
+            let lines = piece.text.components(separatedBy: "\n").map { $0.isEmpty ? "" : "<w:t xml:space=\"preserve\">\(ExportBook.escaped($0))</w:t>" }
+            return "<w:r>\(look.isEmpty ? "" : "<w:rPr>\(look)</w:rPr>")\(lines.joined(separator: "<w:br/>"))</w:r>"
+        }.joined()
+    }
+
+    /// A table with lines. The empty paragraph after it keeps two tables apart.
+    private static func table(_ rows: [[String]]) -> String {
+        let columns = rows[0].count, width = textWidth / columns
+        let lines = ["top", "left", "bottom", "right", "insideH", "insideV"]
+            .map { "<w:\($0) w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"808080\"/>" }.joined()
+        let cells = rows.map { row in
+            "<w:tr><w:trPr><w:cantSplit/></w:trPr>" + row.map {
+                "<w:tc><w:tcPr><w:tcW w:w=\"\(width)\" w:type=\"dxa\"/></w:tcPr><w:p><w:pPr><w:spacing w:after=\"0\"/></w:pPr>\(runs($0))</w:p></w:tc>"
+            }.joined() + "</w:tr>"
+        }.joined()
+        return "<w:tbl><w:tblPr><w:tblW w:w=\"\(width * columns)\" w:type=\"dxa\"/><w:tblBorders>\(lines)</w:tblBorders></w:tblPr><w:tblGrid>"
+            + String(repeating: "<w:gridCol w:w=\"\(width)\"/>", count: columns) + "</w:tblGrid>\(cells)</w:tbl><w:p/>"
+    }
+
+    /// The cover on a page of its own, in the middle of the sheet and as large as it allows.
+    private static func cover(_ book: ExportBook, _ picture: (jpeg: Data, width: Int, height: Int)) -> String {
+        let size = ExportBook.fitted(picture, width: sheet.width, height: sheet.height)
+        let extent = "cx=\"\(Int(size.width * 12700))\" cy=\"\(Int(size.height * 12700))\""  // Word counts 12700 to a point
+        let place = ["H", "V"].map { "<wp:position\($0) relativeFrom=\"page\"><wp:align>center</wp:align></wp:position\($0)>" }.joined()
+        return "<w:p><w:r><w:drawing><wp:anchor xmlns:wp=\"\(drawing)/wordprocessingDrawing\" distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\" "
+            + "simplePos=\"0\" relativeHeight=\"1\" behindDoc=\"0\" locked=\"0\" layoutInCell=\"1\" allowOverlap=\"1\"><wp:simplePos x=\"0\" y=\"0\"/>"
+            + "\(place)<wp:extent \(extent)/><wp:wrapNone/><wp:docPr id=\"1\" name=\"Cover\" descr=\"\(ExportBook.escaped(book.title))\"/><wp:cNvGraphicFramePr/>"
+            + "<a:graphic xmlns:a=\"\(drawing)/main\"><a:graphicData uri=\"\(drawing)/picture\"><pic:pic xmlns:pic=\"\(drawing)/picture\">"
+            + "<pic:nvPicPr><pic:cNvPr id=\"1\" name=\"cover.jpg\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"rId5\"/>"
+            + "<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext \(extent)/></a:xfrm>"
+            + "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>"
+    }
+
+    private static func body(_ book: ExportBook) -> String {
+        var out = book.cover.map { cover(book, $0) } ?? ""
+        for (n, page) in book.pages.enumerated() {
+            for (i, block) in page.blocks.enumerated() {
+                let startsPage = i == 0 && (n == 0 ? book.cover != nil : book.startsPages)
+                let new = startsPage ? "<w:pageBreakBefore/>" : ""
+                if let rows = TextTable.rows(of: block.text) {
+                    out += (startsPage ? "<w:p><w:pPr>\(new)</w:pPr></w:p>" : "") + table(rows)
+                } else {
+                    out += "<w:p><w:pPr>\(block.isHeading ? "<w:pStyle w:val=\"Heading1\"/>" : "")\(new)</w:pPr>\(runs(block.text))</w:p>"
+                }
+            }
+        }
+        return out
+    }
+
+    private static func relations(_ items: [(type: String, target: String)]) -> String {
+        "\(head)<Relationships xmlns=\"\(package)/relationships\">"
+            + items.enumerated().map { "<Relationship Id=\"rId\($0 + 1)\" Type=\"\($1.type)\" Target=\"\($1.target)\"/>" }.joined() + "</Relationships>"
+    }
+
+    public static func data(_ book: ExportBook) throws -> Data {
+        let key = UUID(), escaped = ExportBook.escaped
+        let fonts = ["ascii", "hAnsi", "eastAsia", "cs"].map { " w:\($0)=\"\(ExportFonts.family)\"" }.joined()
+        let document = "\(head)<w:document \(word)><w:body>\(body(book))<w:sectPr><w:footerReference w:type=\"default\" r:id=\"rId4\"/>"
+            + "<w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1304\" w:right=\"1304\" w:bottom=\"1304\" w:left=\"1304\" "
+            + "w:header=\"708\" w:footer=\"708\" w:gutter=\"0\"/>\(book.cover == nil ? "" : "<w:pgNumType w:start=\"0\"/><w:titlePg/>")"
+            + "</w:sectPr></w:body></w:document>"
+        let styles = "\(head)<w:styles \(word)><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts\(fonts)/><w:sz w:val=\"24\"/><w:szCs w:val=\"24\"/>"
+            + "<w:lang w:val=\"en-US\" w:bidi=\"my-MM\"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after=\"160\" "
+            + "w:line=\"460\" w:lineRule=\"atLeast\"/></w:pPr></w:pPrDefault></w:docDefaults>"
+            + "<w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/><w:qFormat/></w:style>"
+            + "<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/><w:basedOn w:val=\"Normal\"/>"
+            + "<w:next w:val=\"Normal\"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before=\"280\" w:after=\"140\" w:line=\"620\" w:lineRule=\"atLeast\"/>"
+            + "<w:outlineLvl w:val=\"0\"/></w:pPr><w:rPr><w:sz w:val=\"32\"/><w:szCs w:val=\"32\"/></w:rPr></w:style></w:styles>"
+        let footer = "\(head)<w:ftr \(word)><w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r>"
+            + "<w:instrText xml:space=\"preserve\"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r>"
+            + "<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:p></w:ftr>"
+        let fontTable = "\(head)<w:fonts \(word)><w:font w:name=\"\(ExportFonts.family)\"><w:charset w:val=\"00\"/><w:family w:val=\"auto\"/>"
+            + "<w:pitch w:val=\"variable\"/><w:embedRegular r:id=\"rId1\" w:fontKey=\"{\(key.uuidString)}\"/></w:font></w:fonts>"
+        let kind = "application/vnd.openxmlformats-officedocument.wordprocessingml."
+        let parts = [("document", "document.main"), ("styles", "styles"), ("settings", "settings"), ("fontTable", "fontTable"), ("footer1", "footer")]
+        let types = "\(head)<Types xmlns=\"\(package)/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>"
+            + "<Default Extension=\"xml\" ContentType=\"application/xml\"/><Default Extension=\"jpg\" ContentType=\"image/jpeg\"/>"
+            + "<Default Extension=\"odttf\" ContentType=\"application/vnd.openxmlformats-officedocument.obfuscatedFont\"/>"
+            + parts.map { "<Override PartName=\"/word/\($0.0).xml\" ContentType=\"\(kind)\($0.1)+xml\"/>" }.joined()
+            + "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/>"
+            + "<Override PartName=\"/docProps/custom.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.custom-properties+xml\"/></Types>"
+        let core = "\(head)<cp:coreProperties xmlns:cp=\"\(package)/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
+            + "xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:title>\(escaped(book.title))</dc:title>"
+            + "<dc:creator>\(escaped(book.author))</dc:creator><dc:language>\(book.language.rawValue)</dc:language>"
+            + "<dcterms:created xsi:type=\"dcterms:W3CDTF\">\(ExportBook.time)</dcterms:created></cp:coreProperties>"
+        // Word has no field for the year of a book: it goes to the user's own properties.
+        let year = book.year.isEmpty ? "" : "<property fmtid=\"{D5CDD505-2E9C-101B-9397-08002B2CF9AE}\" pid=\"2\" name=\"Year\"><vt:lpwstr>\(book.year)</vt:lpwstr></property>"
+        let custom = "\(head)<Properties xmlns=\"\(office)/custom-properties\" xmlns:vt=\"\(office)/docPropsVTypes\">\(year)</Properties>"
+
+        // The numbers are used above: rId4 is the footer, rId5 the cover.
+        var links = [("styles", "styles.xml"), ("settings", "settings.xml"), ("fontTable", "fontTable.xml"), ("footer", "footer1.xml")]
+            .map { ("\(office)/relationships/\($0.0)", $0.1) }
+        if book.cover != nil { links.append(("\(office)/relationships/image", "media/cover.jpg")) }
+
+        var zip = ZipArchive()
+        zip.add("[Content_Types].xml", types)
+        zip.add("_rels/.rels", relations([
+            ("\(office)/relationships/officeDocument", "word/document.xml"), ("\(package)/relationships/metadata/core-properties", "docProps/core.xml"),
+            ("\(office)/relationships/custom-properties", "docProps/custom.xml"),
+        ]))
+        zip.add("docProps/core.xml", core)
+        zip.add("docProps/custom.xml", custom)
+        zip.add("word/document.xml", document)
+        zip.add("word/styles.xml", styles)
+        zip.add("word/settings.xml", "\(head)<w:settings \(word)><w:embedTrueTypeFonts/></w:settings>")
+        zip.add("word/fontTable.xml", fontTable)
+        zip.add("word/footer1.xml", footer)
+        zip.add("word/_rels/document.xml.rels", relations(links))
+        if let cover = book.cover { zip.add("word/media/cover.jpg", cover.jpeg) }
+        zip.add("word/_rels/fontTable.xml.rels", relations([("\(office)/relationships/font", "fonts/font1.odttf")]))
+        zip.add("word/fonts/font1.odttf", hidden(font: try Data(contentsOf: ExportFonts.main), key: key))
+        return zip.finished()
+    }
+}

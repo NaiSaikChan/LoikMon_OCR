@@ -1,0 +1,111 @@
+import Foundation
+
+/// An EPUB book.
+public enum EPUBExport {
+    /// A heading starts a new file when the one before has at least this many characters.
+    private static let chapter = 3000, longest = 60_000
+
+    private struct Part { let page: String, block: TextBlock }
+
+    /// The files of the book. Each one starts on a new page of the reader.
+    private static func files(_ book: ExportBook) -> [[Part]] {
+        var out: [[Part]] = [], size = 0
+        for page in book.pages {
+            for (i, block) in page.blocks.enumerated() {
+                let startsFile = book.startsPages ? i == 0 : block.isHeading && size >= chapter || size > longest
+                if out.isEmpty || startsFile { (out, size) = (out + [[]], 0) }
+                out[out.count - 1].append(Part(page: page.name, block: block))
+                size += block.text.unicodeScalars.count
+            }
+        }
+        return out
+    }
+
+    private static func look(_ text: String) -> String {
+        StyledPiece.pieces(of: text).map { piece in
+            var out = ExportBook.escaped(piece.text).replacing("\n", with: "<br/>")
+            if piece.italic { out = "<i>\(out)</i>" }
+            if piece.bold { out = "<b>\(out)</b>" }
+            return out
+        }.joined()
+    }
+
+    public static func data(_ book: ExportBook) throws -> Data {
+        let language = book.language.rawValue, title = book.title.isEmpty ? "LoikMon OCR" : ExportBook.escaped(book.title)
+        func page(_ body: String, _ more: String = "") -> String {
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\"\(more) xml:lang=\"\(language)\" "
+                + "lang=\"\(language)\"><head><meta charset=\"UTF-8\"/><title>\(title)</title><link rel=\"stylesheet\" type=\"text/css\" href=\"style.css\"/>"
+                + "</head><body>\(body)</body></html>"
+        }
+
+        var texts: [(file: String, data: String)] = [], contents: [(target: String, name: String)] = [], pages: [(target: String, name: String)] = []
+        var headings = 0
+        for (n, parts) in files(book).enumerated() {
+            let number = String(n + 1), file = "text\(String(repeating: "0", count: max(0, 4 - number.count)))\(number).xhtml"
+            let body = parts.map { part -> String in
+                if let rows = TextTable.rows(of: part.block.text) {
+                    return "<table>" + rows.map { "<tr>" + $0.map { "<td>\(look($0))</td>" }.joined() + "</tr>" }.joined() + "</table>"
+                }
+                guard part.block.isHeading else { return "<p>\(look(part.block.text))</p>" }
+                headings += 1
+                contents.append(("\(file)#h\(headings)", ExportBook.escaped(ExportBook.oneLine(part.block.text))))
+                return "<h2 id=\"h\(headings)\">\(look(part.block.text))</h2>"
+            }
+            texts.append((file, page(body.joined(separator: "\n"))))
+            pages.append((file, ExportBook.escaped(parts[0].page)))
+        }
+        if texts.isEmpty { (texts, pages) = ([("text0001.xhtml", page("<p></p>"))], [("text0001.xhtml", title)]) }
+        if contents.isEmpty { contents = book.startsPages ? pages : [(pages[0].target, title)] }  // no headings
+
+        let id = "urn:uuid:\(UUID().uuidString.lowercased())"
+        let nav = page("<nav epub:type=\"toc\" id=\"toc\"><h1>\(title)</h1><ol>" + contents.map { "<li><a href=\"\($0.target)\">\($0.name)</a></li>" }.joined()
+            + "</ol></nav>", " xmlns:epub=\"http://www.idpf.org/2007/ops\"")
+        let ncx = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ncx xmlns=\"http://www.daisy.org/z3986/2005/ncx/\" version=\"2005-1\"><head>"
+            + "<meta name=\"dtb:uid\" content=\"\(id)\"/></head><docTitle><text>\(title)</text></docTitle><navMap>"
+            + contents.enumerated().map {
+                "<navPoint id=\"n\($0 + 1)\" playOrder=\"\($0 + 1)\"><navLabel><text>\($1.name)</text></navLabel><content src=\"\($1.target)\"/></navPoint>"
+            }.joined() + "</navMap></ncx>"
+
+        var about = book.author.isEmpty ? "" : "<dc:creator>\(ExportBook.escaped(book.author))</dc:creator>"
+        if !book.year.isEmpty { about += "<dc:date>\(String(repeating: "0", count: max(0, 4 - book.year.count)))\(book.year)</dc:date>" }
+        var items = ""
+        if book.cover != nil {
+            texts.insert(("cover.xhtml", page("<div class=\"cover\"><img src=\"cover.jpg\" alt=\"\(title)\"/></div>")), at: 0)
+            about += "<meta name=\"cover\" content=\"cover\"/>"  // older readers look here, newer ones at the properties below
+            items = "<item id=\"cover\" href=\"cover.jpg\" media-type=\"image/jpeg\" properties=\"cover-image\"/>"
+        }
+        items += texts.enumerated().map { "<item id=\"t\($0)\" href=\"\($1.file)\" media-type=\"application/xhtml+xml\"/>" }.joined()
+        let opf = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"id\" "
+            + "xml:lang=\"\(language)\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:identifier id=\"id\">\(id)</dc:identifier>"
+            + "<dc:title>\(title)</dc:title><dc:language>\(language)</dc:language>\(about)<meta property=\"dcterms:modified\">\(ExportBook.time)</meta></metadata>"
+            + "<manifest><item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>"
+            + "<item id=\"ncx\" href=\"toc.ncx\" media-type=\"application/x-dtbncx+xml\"/><item id=\"css\" href=\"style.css\" media-type=\"text/css\"/>"
+            + "<item id=\"font\" href=\"font.ttf\" media-type=\"font/ttf\"/>\(items)</manifest><spine toc=\"ncx\">"
+            + texts.indices.map { "<itemref idref=\"t\($0)\"/>" }.joined() + "</spine></package>"
+        let css = """
+            @font-face { font-family: "\(ExportFonts.family)"; src: url(font.ttf); }
+            body { font-family: "\(ExportFonts.family)", "Padauk", serif; line-height: 1.8; }
+            p { margin: 0 0 0.8em; }
+            h1, h2 { font-size: 1.3em; font-weight: normal; line-height: 1.7; margin: 1.2em 0 0.6em; page-break-after: avoid; }
+            .cover { text-align: center; }
+            .cover img { max-width: 100%; max-height: 98vh; }
+            table { border-collapse: collapse; margin: 0 0 0.8em; }
+            td { border: 1px solid #888; padding: 0.1em 0.4em; vertical-align: top; }
+
+            """
+        let container = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\">"
+            + "<rootfiles><rootfile full-path=\"OEBPS/content.opf\" media-type=\"application/oebps-package+xml\"/></rootfiles></container>"
+
+        var zip = ZipArchive()
+        zip.add("mimetype", "application/epub+zip")  // must be the first
+        zip.add("META-INF/container.xml", container)
+        zip.add("OEBPS/content.opf", opf)
+        zip.add("OEBPS/nav.xhtml", nav)
+        zip.add("OEBPS/toc.ncx", ncx)
+        zip.add("OEBPS/style.css", css)
+        zip.add("OEBPS/font.ttf", try Data(contentsOf: ExportFonts.main))
+        if let cover = book.cover { zip.add("OEBPS/cover.jpg", cover.jpeg) }
+        for text in texts { zip.add("OEBPS/\(text.file)", text.data) }
+        return zip.finished()
+    }
+}

@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+# Books, pictures and models are private or large: never in Git
+*.safetensors
+*.gguf
+*.pdf
