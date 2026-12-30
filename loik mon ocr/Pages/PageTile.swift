@@ -38,7 +38,7 @@ struct PageTile: View {
                     .background(.regularMaterial, in: .rect(cornerRadius: 6))
                     .padding(5)
                     .opacity(isHovered || choose == nil ? 1 : 0)
-                    .help(words[.againTurn])
+                    .hint(words[.againTurn])
             }
             .accessibilityLabel(words[.page, number])
             .accessibilityAddTraits(isChosen ? .isSelected : [])

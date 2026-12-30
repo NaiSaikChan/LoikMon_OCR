@@ -7,7 +7,7 @@ struct NoPagesView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label(words[.rangeNone], systemImage: "doc.text.magnifyingglass")
+            Label { Text(words[.rangeNone]).appFont(.title2) } icon: { Image(systemName: "doc.text.magnifyingglass") }
         } actions: {
             Button(words[.stepPages], systemImage: "square.grid.2x2") { model.step = .pages }
         }

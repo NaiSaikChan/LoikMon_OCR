@@ -7,7 +7,6 @@ struct StartView: View {
     @Environment(\.words) private var words
 
     var body: some View {
-        @Bindable var model = model
         ScrollView {
             VStack(spacing: 30) {
                 VStack(spacing: 14) {
@@ -40,12 +39,7 @@ struct StartView: View {
                     VStack(spacing: 12) { steps }.frame(maxWidth: 480)
                 }
                 Label(words[.privacy], systemImage: "lock.fill").appFont(.callout).foregroundStyle(.secondary)
-                Picker(words[.language], selection: $model.language) {
-                    ForEach(AppLanguage.allCases) { Text($0.name).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(maxWidth: 320)
+                LanguagePicker()
             }
             .padding(36)
             .frame(maxWidth: .infinity)

@@ -15,26 +15,23 @@ struct SheetTools: View {
             Toggle(words[.drawBlock], systemImage: "rectangle.dashed.badge.record", isOn: $navigator.isDrawing)
                 .toggleStyle(.button)
                 .disabled(!canDraw)
-                .help(words[.drawHint])
+                .hint(words[.drawHint])
             Toggle(words[.showBlocks], systemImage: "square.dashed", isOn: $navigator.showsBlocks)
                 .toggleStyle(.button)
                 .labelStyle(.iconOnly)
-                .help(words[.showBlocks])
+                .hint(words[.showBlocks])
             Button(words[.clearBlocks], systemImage: "eraser") { isAskingToClear = true }
                 .labelStyle(.iconOnly)
                 .disabled(!editor.isEditable)
-                .help(words[.clearBlocks])
-                .confirmationDialog(words[.clearAsk], isPresented: $isAskingToClear) {
-                    Button(words[.clearBlocks], role: .destructive) { editor.clear() }
-                    Button(words[.cancel], role: .cancel) {}
-                } message: {
-                    Text(words[.clearWhy])
+                .hint(words[.clearBlocks])
+                .sheet(isPresented: $isAskingToClear) {
+                    DialogView(title: words[.clearAsk], message: words[.clearWhy], confirm: words[.clearBlocks], action: editor.clear)
                 }
             Spacer(minLength: 0)
             ControlGroup {
-                Button(words[.zoomOut], systemImage: "minus.magnifyingglass") { navigator.zoom(by: 1 / 1.25) }.help(words[.zoomOut])
-                Button(words[.fitWidth], systemImage: "arrow.left.and.right") { navigator.zoom = 1 }.help(words[.fitWidth])
-                Button(words[.zoomIn], systemImage: "plus.magnifyingglass") { navigator.zoom(by: 1.25) }.help(words[.zoomIn])
+                Button(words[.zoomOut], systemImage: "minus.magnifyingglass") { navigator.zoom(by: 1 / 1.25) }.hint(words[.zoomOut])
+                Button(words[.fitWidth], systemImage: "arrow.left.and.right") { navigator.zoom = 1 }.hint(words[.fitWidth])
+                Button(words[.zoomIn], systemImage: "plus.magnifyingglass") { navigator.zoom(by: 1.25) }.hint(words[.zoomIn])
             }
             .labelStyle(.iconOnly)
             .fixedSize()

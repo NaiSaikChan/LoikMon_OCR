@@ -32,21 +32,12 @@ struct RootView: View {
         .onChange(of: model.step) { hideDocuments() }
         .onChange(of: model.selection) { hideDocuments() }
         .sheet(isPresented: $model.isShowingHelp) { HelpView() }
-        .alert(model.alert?.title(words) ?? "", isPresented: Binding(isPresent: $model.alert)) {
-            Button(words[.close]) {}
-        } message: {
-            Text(model.alert?.message(words) ?? "")
+        .sheet(item: $model.alert) { DialogView(title: $0.title(words), message: $0.message(words)) }
+        .sheet(isPresented: Binding(isPresent: Bindable(model.library).writeProblem)) {
+            DialogView(title: words[.diskProblem], message: model.library.writeProblem ?? "")
         }
-        .alert(words[.diskProblem], isPresented: Binding(isPresent: Bindable(model.library).writeProblem)) {
-            Button(words[.close]) {}
-        } message: {
-            Text(model.library.writeProblem ?? "")
-        }
-        .confirmationDialog(words[.deleteAsk, model.toDelete?.info.title ?? ""], isPresented: Binding(isPresent: $model.toDelete), presenting: model.toDelete) { document in
-            Button(words[.delete], role: .destructive) { model.delete(document) }
-            Button(words[.cancel], role: .cancel) {}
-        } message: { _ in
-            Text(words[.deleteWhy])
+        .sheet(item: $model.toDelete) { document in
+            DialogView(title: words[.deleteAsk, document.info.title], message: words[.deleteWhy], confirm: words[.delete]) { model.delete(document) }
         }
     }
 

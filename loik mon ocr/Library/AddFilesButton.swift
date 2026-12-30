@@ -10,15 +10,13 @@ struct AddFilesButton: View {
     @Environment(\.words) private var words
 
     var body: some View {
-        Button(words[title], systemImage: "plus", action: choose).help(words[.kinds])
+        Button(words[title], systemImage: "plus", action: choose).hint(words[.kinds])
     }
 
     private func choose() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.pdf, .image]
         panel.allowsMultipleSelection = true
-        panel.message = words[.kinds]
-        panel.prompt = words[.open]
         guard panel.runModal() == .OK else { return }
         let urls = panel.urls
         Task { await model.add(urls, to: document) }

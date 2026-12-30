@@ -13,19 +13,19 @@ struct TextTools: View {
     var body: some View {
         HStack(spacing: 8) {
             ControlGroup {
-                Button(words[.undo], systemImage: "arrow.uturn.backward", action: editor.undo).disabled(!editor.canUndo).help(words[.undo])
-                Button(words[.redo], systemImage: "arrow.uturn.forward", action: editor.redo).disabled(!editor.canRedo).help(words[.redo])
+                Button(words[.undo], systemImage: "arrow.uturn.backward", action: editor.undo).disabled(!editor.canUndo).hint(words[.undo])
+                Button(words[.redo], systemImage: "arrow.uturn.forward", action: editor.redo).disabled(!editor.canRedo).hint(words[.redo])
             }
             .fixedSize()
             ControlGroup {
-                Button(words[.bold], systemImage: "bold") { ParagraphTextView.send(#selector(ParagraphTextView.toggleBold)) }.help(words[.bold])
-                Button(words[.italic], systemImage: "italic") { ParagraphTextView.send(#selector(ParagraphTextView.toggleItalic)) }.help(words[.italic])
+                Button(words[.bold], systemImage: "bold") { ParagraphTextView.send(#selector(ParagraphTextView.toggleBold)) }.hint(words[.bold])
+                Button(words[.italic], systemImage: "italic") { ParagraphTextView.send(#selector(ParagraphTextView.toggleItalic)) }.hint(words[.italic])
             }
             .fixedSize()
             .disabled(!editor.isEditable)
             Spacer(minLength: 0)
-            Button(words[.findButton], systemImage: "magnifyingglass") { model.isFinding.toggle() }.help(words[.findButton])
-            Button(words[.copyText], systemImage: "doc.on.doc", action: copy).disabled(editor.plainText.isEmpty).help(words[.copyText])
+            Button(words[.findButton], systemImage: "magnifyingglass") { model.isFinding.toggle() }.hint(words[.findButton])
+            Button(words[.copyText], systemImage: "doc.on.doc", action: copy).disabled(editor.plainText.isEmpty).hint(words[.copyText])
             Menu(words[.morePage], systemImage: "ellipsis.circle") {
                 Button(words[.againButton] + "…", systemImage: "arrow.clockwise") { isReadingAgain = true }.disabled(editor.page == nil || editor.page?.again != nil)
                 Button(words[.restore] + "…", systemImage: "clock.arrow.circlepath") { isRestoring = true }
@@ -33,18 +33,15 @@ struct TextTools: View {
             }
             .menuIndicator(.hidden)
             .fixedSize()
-            .help(words[.morePage])
+            .hint(words[.morePage])
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
         .padding(.horizontal, 12)
         .frame(height: 44)
         .sheet(isPresented: $isReadingAgain) { ReadAgainView(document: navigator.document, key: editor.key) }
-        .confirmationDialog(words[.restoreAsk], isPresented: $isRestoring) {
-            Button(words[.restoreGo], role: .destructive, action: restore)
-            Button(words[.cancel], role: .cancel) {}
-        } message: {
-            Text(words[.restoreWhy])
+        .sheet(isPresented: $isRestoring) {
+            DialogView(title: words[.restoreAsk], message: words[.restoreWhy], confirm: words[.restoreGo], action: restore)
         }
     }
 
