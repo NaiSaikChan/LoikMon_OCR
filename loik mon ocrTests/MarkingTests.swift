@@ -56,6 +56,6 @@ struct MarkingTests {
 
     @Test("A chosen color survives the way to the screen and back")
     func color() throws {
-        for color in ThemeColor.choices { #expect(ThemeColor(Color(color))?.hex == color.hex) }
+        for color in ThemeColor.choices { #expect(ThemeColor(Color(color)) == color) }
     }
 }

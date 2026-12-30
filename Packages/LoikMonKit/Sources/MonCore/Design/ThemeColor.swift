@@ -7,7 +7,8 @@ public struct ThemeColor: Hashable, Sendable {
     public var blue: Double
 
     public init(red: Double, green: Double, blue: Double) {
-        func limit(_ value: Double) -> Double { min(1, max(0, value)) }
+        // In the steps of the hex form: the color picker gives a color back that is a tiny bit different.
+        func limit(_ value: Double) -> Double { (min(1, max(0, value)) * 255).rounded() / 255 }
         (self.red, self.green, self.blue) = (limit(red), limit(green), limit(blue))
     }
 
@@ -30,13 +31,17 @@ public struct ThemeColor: Hashable, Sendable {
     /// How bright it looks, from 0 to 1 (WCAG).
     var luminance: Double { 0.2126 * Self.linear(red) + 0.7152 * Self.linear(green) + 0.0722 * Self.linear(blue) }
 
-    /// The same color, dark enough for white letters on it, and in a dark window bright enough to be seen: 3:1 for both.
+    /// The same color, readable as letters in the window and as a button with white letters. Letters in this color have a
+    /// contrast of 4.5:1. White ones on it have that in a light window, and 3:1 in a dark one, where both cannot be had.
     public func readable(isDark: Bool) -> ThemeColor {
-        let darkest = 0.14, brightest = 0.29, now = luminance
+        let darkest = 0.24, brightest = isDark ? 0.29 : 0.18, now = luminance
         if now > brightest { return mapped { $0 * brightest / now } }
         guard isDark, now < darkest else { return self }
-        let white = (darkest - now) / (1 - now)
-        return mapped { $0 + (1 - $0) * white }
+        // Brighter first, and white only when that is not enough: green stays green.
+        let most = [red, green, blue].map(Self.linear).max() ?? 0
+        let bright = most > 0 ? mapped { $0 * min(darkest / now, 1 / most) } : self
+        let white = max(0, (darkest - bright.luminance) / (1 - bright.luminance))
+        return bright.mapped { $0 + (1 - $0) * white }
     }
 
     private func mapped(_ change: (Double) -> Double) -> ThemeColor {
