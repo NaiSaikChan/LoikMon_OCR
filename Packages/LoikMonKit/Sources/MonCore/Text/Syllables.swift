@@ -48,6 +48,23 @@ public enum Syllables {
         return String(out)
     }
 
+    /// The text in pieces, and which of them are syllables that a program could break inside.
+    static func breakable(_ text: String) -> [(text: String, isBreakable: Bool)] {
+        var out: [(text: String, isBreakable: Bool)] = []
+        func add(_ part: String, _ isBreakable: Bool) {
+            if let last = out.last, !last.isBreakable, !isBreakable { out[out.count - 1].text += part } else { out.append((part, isBreakable)) }
+        }
+        var rest = text.unicodeScalars[...]
+        while let first = rest.first {
+            let isWord = canBeInside(first.value), run = rest.prefix { canBeInside($0.value) == isWord }
+            for part in isWord ? split(String(run)) : [String(run)] {
+                add(part, isWord && part.unicodeScalars.dropFirst().contains { canStart($0.value) })
+            }
+            rest = rest[run.endIndex...]
+        }
+        return out
+    }
+
     private static func isMyanmar(_ c: UInt32) -> Bool { (0x1000...0x109F).contains(c) }
     /// Letters and signs, but not the section marks, after which a line may end.
     private static func canBeInside(_ c: UInt32) -> Bool { isMyanmar(c) && !(0x104A...0x104F).contains(c) }

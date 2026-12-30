@@ -89,6 +89,9 @@ struct TextTests {
         // Beside the ends of syllables only around spaces, section marks and in English.
         for place in breaks where !ends.contains(place) { #expect(" ။abc".utf16.contains(whole.character(at: place)) || whole.character(at: place - 1) == 0x20) }
         #expect(ends.subtracting([whole.length]).isSubset(of: breaks))
+        let parts = Syllables.breakable("ပလေဝ်ဂွံ ab\nက္ဍိုပ်, ab ကၠာ။")
+        #expect(parts.map(\.text).joined() == "ပလေဝ်ဂွံ ab\nက္ဍိုပ်, ab ကၠာ။")
+        #expect(parts.filter(\.isBreakable).map(\.text) == ["လေဝ်", "က္ဍိုပ်"])
         #expect(Syllables.keptTogether("ပလေဝ်ဂွံ က္ဍိုပ် ab") == "ပလေ\u{2060}ဝ်ဂွံ က္ဍို\u{2060}ပ် ab")
     }
 }

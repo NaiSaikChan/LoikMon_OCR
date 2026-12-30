@@ -24,7 +24,11 @@ public enum EPUBExport {
 
     private static func look(_ text: String) -> String {
         StyledPiece.pieces(of: text).map { piece in
-            var out = ExportBook.escaped(piece.text).replacing("\n", with: "<br/>")
+            // Readers do not know Mon: without this a line can end inside a syllable.
+            var out = Syllables.breakable(piece.text).map { part in
+                let text = ExportBook.escaped(part.text)
+                return part.isBreakable ? "<span class=\"s\">\(text)</span>" : text
+            }.joined().replacing("\n", with: "<br/>")
             if piece.italic { out = "<i>\(out)</i>" }
             if piece.bold { out = "<b>\(out)</b>" }
             return out
@@ -110,6 +114,7 @@ public enum EPUBExport {
             .cover img { max-width: 100%; max-height: 98vh; }
             .picture { margin: 0.4em 0 1em; text-align: center; page-break-inside: avoid; }
             .picture img { height: auto; vertical-align: middle; }
+            .s { white-space: nowrap; }
             table { border-collapse: collapse; margin: 0 0 0.8em; }
             td { border: 1px solid #888; padding: 0.1em 0.4em; vertical-align: top; }
 
