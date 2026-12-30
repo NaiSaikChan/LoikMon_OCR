@@ -23,7 +23,7 @@ struct SettingsView: View {
             case .about: AboutView()
             }
         }
-        .frame(width: 540, height: 480)
+        .frame(width: 540, height: 520)
         .navigationTitle(words[.settings])  // for the list of windows
         .toolbar(removing: .title)  // macOS would draw it in its own font
     }

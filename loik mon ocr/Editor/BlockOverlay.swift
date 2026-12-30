@@ -13,7 +13,7 @@ struct BlockOverlay: View {
             if navigator.showsBlocks || navigator.tool != nil || editor.blocks.contains(where: \.isBeingRead) {
                 BlockLayout {
                     ForEach(places) { place in
-                        BlockMark(place: place, isSelected: place.blocks.contains { $0 == editor.selection }, open: { open(place) })
+                        BlockMark(place: place, isSelected: place.blocks.contains { $0 == editor.selection }, open: { open(place) }, remove: editor.isEditable && !place.isBeingRead ? { remove(place) } : nil)
                             .layoutValue(key: PageBoxKey.self, value: place.id)
                             .id(place.id)
                     }
@@ -27,13 +27,15 @@ struct BlockOverlay: View {
                 .allowsHitTesting(navigator.tool == nil)
             }
             if let tool = navigator.tool {
-                GeometryReader { space in
-                    Color.clear
-                        .contentShape(.rect)
-                        .gesture(marking(tool, in: space.size))
-                        .pointerStyle(.rectSelection)
-                }
+                MarkingArea(onChange: { drawn = $0 }, onMarked: { mark($0, with: tool) }, onCancel: { navigator.tool = nil })
             }
+        }
+    }
+
+    private func mark(_ box: PageBox, with tool: MarkingTool) {
+        switch tool {
+        case .text: editor.draw(box)
+        case .picture: editor.addPicture(box)
         }
     }
 
@@ -57,27 +59,16 @@ struct BlockOverlay: View {
         return out
     }
 
+    /// The paragraph that is selected in this box, or its first one.
+    private func remove(_ place: BlockPlace) {
+        guard let first = place.blocks.first else { return editor.removeFree(place.id) }
+        editor.remove(place.blocks.first { $0 == editor.selection } ?? first)
+    }
+
     private func open(_ place: BlockPlace) {
         guard !place.blocks.isEmpty else { return editor.draw(place.id, label: place.label) }
         // Clicking again goes to the next paragraph in this box.
         let now = place.blocks.firstIndex { $0 == editor.selection }
         editor.selection = place.blocks[now.map { ($0 + 1) % place.blocks.count } ?? 0]
-    }
-
-    private func marking(_ tool: MarkingTool, in size: CGSize) -> some Gesture {
-        let box = { (value: DragGesture.Value) in
-            PageBox(
-                corner: (value.startLocation.x / size.width * 1000, value.startLocation.y / size.height * 1000),
-                corner: (value.location.x / size.width * 1000, value.location.y / size.height * 1000))
-        }
-        return DragGesture(minimumDistance: 4)
-            .onChanged { drawn = box($0) }
-            .onEnded { value in
-                drawn = nil
-                switch tool {
-                case .text: editor.draw(box(value))
-                case .picture: editor.addPicture(box(value))
-                }
-            }
     }
 }

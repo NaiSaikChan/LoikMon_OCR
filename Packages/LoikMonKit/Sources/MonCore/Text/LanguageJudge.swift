@@ -23,7 +23,8 @@ enum LanguageJudge {
             let data = try? Data(contentsOf: url),
             let table = try? JSONDecoder().decode([String: Double].self, from: data)
         else { preconditionFailure("syllables.json is missing from the app") }
-        return table
+        // Many people type the asat too early, so the table has some syllables twice.
+        return Dictionary(table.map { (SpellingRules.ordered($0), $1) }) { abs($0) > abs($1) ? $0 : $1 }
     }()
 
     private static func toBurmese(_ word: String) -> String {

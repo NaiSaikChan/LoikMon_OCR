@@ -5,6 +5,7 @@ import SwiftUI
 struct CheckBar: View {
     let navigator: PageNavigator
     let editor: PageEditor
+    @Environment(\.theme) private var theme
     @Environment(\.words) private var words
 
     private var document: BookDocument { navigator.document }
@@ -29,7 +30,7 @@ struct CheckBar: View {
                 Label(words[isChecked ? .unmark : .markDone], systemImage: isChecked ? "checkmark.circle.badge.xmark" : "checkmark.circle.fill")
             }
             .buttonStyle(.borderedProminent)
-            .tint(isChecked ? .gray : .leaf)
+            .tint(isChecked ? .gray : theme)
             .disabled(!navigator.canCheck)
             .hint(words[.markHint])
             Button(action: { navigator.step(by: 1) }) {

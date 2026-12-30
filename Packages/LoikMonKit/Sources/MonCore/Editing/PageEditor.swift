@@ -16,7 +16,7 @@ public final class PageEditor {
         case nothingInBlock, doubtfulBlock, replacedBlocks(Int), removed, pictureRemoved, cleared, blockFailed(String), memoryFull, noModel
     }
 
-    private struct Snapshot { var blocks: [EditorBlock], free: [LayoutBlock], isCleared: Bool, selection: EditorBlock.ID? }
+    private struct Snapshot { var blocks: [EditorBlock], free: [LayoutBlock], hidden: [PageBox], isCleared: Bool, selection: EditorBlock.ID? }
 
     private static let historyLength = 200
     private static let typingPause = 1.2  // seconds
@@ -28,6 +28,8 @@ public final class PageEditor {
     /// Blocks that the model saw, but that no paragraph belongs to.
     public private(set) var free: [LayoutBlock] = []
     public private(set) var isCleared = false
+    /// Boxes of blocks that the user removed.
+    private var hidden: [PageBox] = []
     public private(set) var hasUnsavedChanges = false
     public var selection: EditorBlock.ID?
     public var cursor: Cursor?
@@ -60,7 +62,7 @@ public final class PageEditor {
         (seen, seenLayout) = (page, page?.layout)
         (past, future, lastTyped) = ([], [], nil)
         blocks = page.map(Self.blocks) ?? []
-        isCleared = page?.isCleared ?? false
+        (isCleared, hidden) = (page?.isCleared ?? false, page?.hidden ?? [])
         free = page?.blocksWithoutText(besides: blocks.map(\.content)) ?? []
         (selection, cursor) = (nil, nil)
     }
@@ -119,7 +121,7 @@ public final class PageEditor {
         for i in blocks.indices { blocks[i].content.place = fresh[i].place }
         placeOlderStates()
         free = page.blocksWithoutText(besides: fresh)
-        isCleared = page.isCleared
+        (isCleared, hidden) = (page.isCleared, page.hidden ?? [])
         seen = page
     }
 
@@ -137,13 +139,13 @@ public final class PageEditor {
         guard hasUnsavedChanges else { return }
         takePictures()
         hasUnsavedChanges = false
-        library.saveBlocks(blocks.filter { !$0.isBeingRead }.map(\.content), isCleared: isCleared, key, of: document)
+        library.saveBlocks(blocks.filter { !$0.isBeingRead }.map(\.content), isCleared: isCleared, hidden: hidden, key, of: document)
         seen = page
     }
 
     // MARK: Undo
 
-    private var snapshot: Snapshot { Snapshot(blocks: blocks, free: free, isCleared: isCleared, selection: selection) }
+    private var snapshot: Snapshot { Snapshot(blocks: blocks, free: free, hidden: hidden, isCleared: isCleared, selection: selection) }
 
     private func remember() {
         past.append(snapshot)
@@ -161,7 +163,7 @@ public final class PageEditor {
     }
 
     private func show(_ snapshot: Snapshot) {
-        (blocks, free, isCleared, selection) = (snapshot.blocks, snapshot.free, snapshot.isCleared, snapshot.selection)
+        (blocks, free, hidden, isCleared, selection) = (snapshot.blocks, snapshot.free, snapshot.hidden, snapshot.isCleared, snapshot.selection)
         lastTyped = nil
         notice = nil
         touched()
@@ -284,11 +286,30 @@ public final class PageEditor {
         guard let i = index(of: id) else { return }
         let isPicture = blocks[i].content.isPicture
         change {
-            blocks.remove(at: i)
+            let old = blocks.remove(at: i)
+            if !isPicture {  // several paragraphs can be in one box
+                hidden += old.content.place.boxes.filter { box in !blocks.contains { $0.content.place.boxes.contains(box) } }
+            }
             blocks = Self.withParagraph(blocks)
             selection = nil
         }
         notice = isPicture ? .pictureRemoved : .removed
+    }
+
+    /// Whether there is a block to remove: the selected one.
+    public var canRemoveSelection: Bool { isEditable && index(of: selection).map { !blocks[$0].isEmpty && !blocks[$0].isBeingRead } ?? false }
+
+    public func removeSelection() {
+        if canRemoveSelection, let selection { remove(selection) }
+    }
+
+    /// Takes away a block that the model saw, but that has no text.
+    public func removeFree(_ box: PageBox) {
+        change {
+            free.removeAll { $0.box == box }
+            hidden.append(box)
+        }
+        notice = .removed
     }
 
     /// Removes all blocks, to draw them by hand or to write the text.
@@ -296,7 +317,7 @@ public final class PageEditor {
         takePictures()
         change {
             blocks = [EditorBlock()]
-            (free, isCleared, selection) = ([], true, nil)
+            (free, hidden, isCleared, selection) = ([], [], true, nil)
         }
         saveNow()
         library.setChecked(false, key, of: document)

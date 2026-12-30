@@ -67,6 +67,45 @@ struct EditingTests {
         #expect(TextTable.rows(of: editor.blocks[0].content.text) == [["a", "b"], ["x / y", "d"]])
     }
 
+    @Test("Only the selected block is removed, and it is not offered again")
+    func removing() async throws {
+        let shop = try Workshop()
+        defer { shop.clean() }
+        let made = try await open(shop, "<p>one two three</p><p>four</p>"), document = made.document
+        try await shop.wait("places") { document.pages[document.keys[0]]?.layout != nil }
+        let editor = PageEditor(document.keys[0], of: document, library: shop.library, reading: shop.service)
+        #expect(!editor.canRemoveSelection)
+        editor.selection = editor.blocks[1].id
+        editor.removeSelection()
+        #expect(editor.blocks.map(\.plainText) == ["one two three"] && !editor.canRemoveSelection && editor.free.isEmpty)
+        editor.saveNow()
+        var again = PageEditor(document.keys[0], of: document, library: shop.library, reading: shop.service)
+        #expect(again.blocks.count == 1 && again.free.isEmpty)
+        editor.undo()
+        editor.saveNow()
+        #expect(document.pages[document.keys[0]]?.hidden == nil && editor.blocks.count == 2)
+        // One that was never read.
+        document.pages[document.keys[0]]?.layout?.append(LayoutBlock(label: "Text", box: PageBox(100, 800, 900, 900), count: 300))
+        again = PageEditor(document.keys[0], of: document, library: shop.library, reading: shop.service)
+        let free = try #require(again.free.first)
+        again.removeFree(free.box)
+        again.saveNow()
+        #expect(again.free.isEmpty && document.pages[document.keys[0]]?.hidden == [free.box])
+    }
+
+    @Test("A page that an older version read, and what the user types, get the right order of marks")
+    func order() async throws {
+        let shop = try Workshop(), wrong = "စ\u{103e}\u{103a}\u{1031}\u{102c}", right = "စှော်"
+        defer { shop.clean() }
+        let editor = try await open(shop, "<p>က</p>"), document = editor.document
+        document.pages[document.keys[0]]?.text = wrong
+        shop.library.save(try #require(document.pages[document.keys[0]]), document.keys[0], of: document)
+        let again = Library(folder: shop.library.folder)
+        await again.load()
+        #expect(same(again.documents[0].pages[document.keys[0]]?.text ?? "", right))
+        #expect(shop.library.replace("က", with: wrong, in: document) == 2 && shop.library.find(wrong, in: document).count == 2)
+    }
+
     @Test("Find and replace on all pages, also in bold text")
     func replacing() async throws {
         let shop = try Workshop()
@@ -85,7 +124,7 @@ struct EditingTests {
     }
 
     @Test("A new block goes to its place in the order of reading")
-    func order() {
+    func placeOfNew() {
         func block(_ box: PageBox) -> EditorBlock { EditorBlock(TextBlock(text: "x", place: Placement(boxes: [box]))) }
         let columns = [block(PageBox(50, 100, 450, 300)), block(PageBox(50, 500, 450, 700)), block(PageBox(550, 100, 950, 300))]
         #expect(PageEditor.position(of: PageBox(50, 350, 450, 450), in: columns) == 1)

@@ -9,6 +9,7 @@ struct GeneralSettings: View {
         @Bindable var model = model
         Form {
             LabeledContent(words[.language]) { LanguagePicker() }
+            ThemePicker(color: $model.theme)
             FontPicker(family: $model.textFont)
             Slider(value: $model.textSize, in: AppModel.textSizes, step: 1) {
                 Text(words[.textSize])

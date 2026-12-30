@@ -7,7 +7,14 @@ struct AboutView: View {
 
     var body: some View {
         Form {
-            LabeledContent("Loik Mon OCR") { Text(words[.version, Self.version]) }
+            LabeledContent {
+                Text(words[.version, Self.version])
+            } label: {
+                HStack {
+                    AppIcon(size: 48)
+                    Text("Loik Mon OCR")
+                }
+            }
             Label(words[.privacy], systemImage: "lock.fill")
             Section {
                 credit("Surya LoikMon OCR", "Surya OCR 2.5, Datalab · OpenRAIL-M", "https://huggingface.co/saikchan/surya-mon-ocr")

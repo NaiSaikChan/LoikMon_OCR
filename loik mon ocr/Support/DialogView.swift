@@ -9,6 +9,7 @@ struct DialogView: View {
     var confirm: String?
     var isDestructive = true
     var action: () -> Void = {}
+    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.words) private var words
 
@@ -25,7 +26,7 @@ struct DialogView: View {
                         action()
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(isDestructive ? .red : .accentColor)
+                    .tint(isDestructive ? .red : theme)
                 } else {
                     Button(words[.close]) { dismiss() }.keyboardShortcut(.defaultAction)
                 }

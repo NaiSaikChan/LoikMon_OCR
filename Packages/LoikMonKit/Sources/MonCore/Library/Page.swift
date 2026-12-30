@@ -42,6 +42,8 @@ public struct Page: Codable, Equatable, Sendable {
     public var places: [Placement]?
     /// The pictures, once the user has moved, added or removed one. Nil: those that the model saw.
     public var pictures: [PictureMark]?
+    /// Boxes of blocks that the user removed: they are not offered again.
+    public var hidden: [PageBox]?
     /// The blocks that the model saw. Nil until it was asked.
     public var layout: [LayoutBlock]?
     public var isChecked = false
@@ -111,14 +113,17 @@ public struct Page: Codable, Equatable, Sendable {
     /// Blocks that the model saw, but that no paragraph belongs to.
     public func blocksWithoutText(besides blocks: [TextBlock]) -> [LayoutBlock] {
         guard status == .read, !isCleared else { return [] }
-        let used = blocks.filter { !$0.isPicture }.flatMap(\.place.boxes)
+        let used = blocks.filter { !$0.isPicture }.flatMap(\.place.boxes) + (hidden ?? [])
         return (layout ?? []).filter { block in block.hasText && !used.contains { block.box.share(in: $0) >= 0.5 } }
     }
+
+    /// Puts the marks of a page that was read by an older version of the app in the right order.
+    mutating func orderMarks() { (read, text) = (SpellingRules.ordered(read), SpellingRules.ordered(text)) }
 
     /// Takes over the user's text as typed. The spelling rules were applied when the page was read.
     public mutating func setBlocks(_ blocks: [TextBlock]) {
         let parts = blocks.flatMap { block in
-            block.isPicture ? [block] : ModelAnswer.paragraphs(of: block.text.composed).map { TextBlock(text: $0, place: block.place) }
+            block.isPicture ? [block] : ModelAnswer.paragraphs(of: SpellingRules.ordered(block.text.composed)).map { TextBlock(text: $0, place: block.place) }
         }
         let texts = parts.filter { !$0.isPicture }
         text = texts.map(\.text).joined(separator: "\n\n")
