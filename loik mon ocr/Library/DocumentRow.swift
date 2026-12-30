@@ -6,7 +6,6 @@ struct DocumentRow: View {
     @Environment(AppModel.self) private var model
     @Environment(\.words) private var words
     @State private var isRenaming = false
-    @State private var name = ""
 
     var body: some View {
         HStack(spacing: 10) {
@@ -26,20 +25,11 @@ struct DocumentRow: View {
         }
         .padding(.vertical, 4)
         .contextMenu {
-            Button(words[.rename] + "…", systemImage: "pencil", action: rename)
+            Button(words[.rename] + "…", systemImage: "pencil") { isRenaming = true }
             Divider()
             Button(words[.delete] + "…", systemImage: "trash", role: .destructive) { model.toDelete = document }
         }
-        .alert(words[.rename], isPresented: $isRenaming) {
-            TextField(words[.documentName], text: $name)
-            Button(words[.save]) { model.library.rename(document, to: name) }
-            Button(words[.cancel], role: .cancel) {}
-        }
-    }
-
-    private func rename() {
-        name = document.info.title
-        isRenaming = true
+        .sheet(isPresented: $isRenaming) { RenameView(document: document) }
     }
 
     private var state: String {

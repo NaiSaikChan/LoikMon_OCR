@@ -20,10 +20,9 @@ struct CheckBar: View {
                     .foregroundStyle(.secondary)
             }
             if let next = document.doubtful.first(where: { $0 != navigator.key }) {
-                Button(words[.needsLook], systemImage: "eye") { navigator.go(to: next) }
+                Button("\(words[.needsLook]) (\(words.digits(document.doubtful.count)))", systemImage: "eye") { navigator.go(to: next) }
                     .buttonStyle(.borderless)
                     .foregroundStyle(.gold)
-                    .badge(document.doubtful.count)
             }
             Spacer(minLength: 0)
             Button(action: navigator.toggleChecked) {
@@ -32,7 +31,7 @@ struct CheckBar: View {
             .buttonStyle(.borderedProminent)
             .tint(isChecked ? .gray : .leaf)
             .disabled(!navigator.canCheck)
-            .help(words[.markHint])
+            .hint(words[.markHint])
             Button(action: { navigator.step(by: 1) }) {
                 HStack(spacing: 5) {
                     Text(words[.nextPage])

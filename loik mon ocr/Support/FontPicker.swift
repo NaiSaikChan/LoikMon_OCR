@@ -9,16 +9,22 @@ struct FontPicker: View {
 
     var body: some View {
         Picker(words[.font], selection: $family) {
-            Section(words[.fontsOfApp]) {
+            Section {
                 ForEach(BundledFont.allCases) { Text($0.title).tag($0.family) }
+            } header: {
+                Text(words[.fontsOfApp]).appFont(.caption)
             }
             if !model.fonts.withMon.isEmpty {
-                Section(words[.fontsOfMac]) {
+                Section {
                     ForEach(model.fonts.withMon, id: \.self) { Text($0).tag($0) }
+                } header: {
+                    Text(words[.fontsOfMac]).appFont(.caption)
                 }
             }
-            Section(words[.fontsOther]) {
+            Section {
                 ForEach(model.fonts.others, id: \.self) { Text($0).tag($0) }
+            } header: {
+                Text(words[.fontsOther]).appFont(.caption)
             }
             if !isListed { Text(family).tag(family) }  // it was removed from this Mac, or the list is not ready
         }

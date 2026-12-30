@@ -29,7 +29,7 @@ struct PageRailItem: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .help(state.explanation(words) ?? words[.page, document.number(of: key)])
+        .hint(state.explanation(words) ?? words[.page, document.number(of: key)])
         .accessibilityLabel([words[.page, document.number(of: key)], state.explanation(words)].compactMap(\.self).joined(separator: ", "))
         .accessibilityAddTraits(isOpen ? .isSelected : [])
     }

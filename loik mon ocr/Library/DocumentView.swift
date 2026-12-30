@@ -15,20 +15,25 @@ struct DocumentView: View {
             case .check: EditorView(document: document)
             }
         }
-        .navigationTitle(document.info.title)
+        .navigationTitle(document.info.title)  // for the list of windows
+        .toolbar(removing: .title)
         .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Text(document.info.title).font(AppFont.font(.headline, .mon)).lineLimit(1).truncationMode(.middle).frame(maxWidth: 260).padding(.horizontal, 6)
+            }
             ToolbarItem(placement: .principal) {
-                Picker(words[.stepPages], selection: $model.step) {
-                    Label(words[.stepPages], systemImage: "square.grid.2x2").tag(AppModel.Step.pages)
-                    Label(words[.stepCheck], systemImage: "text.viewfinder").tag(AppModel.Step.check)
-                }
-                .pickerStyle(.segmented)
-                .labelStyle(.titleAndIcon)
-                .labelsHidden()
+                ChoiceBar(
+                    label: words[.stepPages],
+                    choices: [
+                        .init(id: AppModel.Step.pages, title: words[.stepPages], image: "square.grid.2x2"),
+                        .init(id: .check, title: words[.stepCheck], image: "text.viewfinder"),
+                    ], selection: $model.step)
+                    .appLanguage(words.language)
             }
             ToolbarItem(placement: .primaryAction) {
                 Button(words[.exportButton], systemImage: "square.and.arrow.up") { model.isExporting = true }
                     .labelStyle(.titleAndIcon)
+                    .appLanguage(words.language)
                     .disabled(document.readCount == 0)
             }
         }

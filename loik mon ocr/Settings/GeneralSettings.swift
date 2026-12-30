@@ -8,9 +8,7 @@ struct GeneralSettings: View {
     var body: some View {
         @Bindable var model = model
         Form {
-            Picker(words[.language], selection: $model.language) {
-                ForEach(AppLanguage.allCases) { Text($0.name).tag($0) }
-            }
+            LabeledContent(words[.language]) { LanguagePicker() }
             FontPicker(family: $model.textFont)
             Slider(value: $model.textSize, in: AppModel.textSizes, step: 1) {
                 Text(words[.textSize])

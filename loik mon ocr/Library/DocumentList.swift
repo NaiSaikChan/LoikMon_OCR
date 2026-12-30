@@ -8,10 +8,12 @@ struct DocumentList: View {
     var body: some View {
         @Bindable var model = model
         List(selection: $model.selection) {
-            Section(words[.documents]) {
+            Section {
                 ForEach(model.library.documents) { document in
                     DocumentRow(document: document).tag(document.id)
                 }
+            } header: {
+                Text(words[.documents]).appFont(.caption)
             }
         }
         .overlay {
@@ -33,7 +35,7 @@ struct DocumentList: View {
         }
         .toolbar {
             ToolbarItem {
-                Button(words[.home], systemImage: "house") { model.selection = nil }.disabled(model.selection == nil).help(words[.home])
+                Button(words[.home], systemImage: "house") { model.selection = nil }.disabled(model.selection == nil).hint(words[.home])
             }
         }
     }

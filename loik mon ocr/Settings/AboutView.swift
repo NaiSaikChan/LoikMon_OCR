@@ -9,11 +9,13 @@ struct AboutView: View {
         Form {
             LabeledContent("Loik Mon OCR") { Text(words[.version, Self.version]) }
             Label(words[.privacy], systemImage: "lock.fill")
-            Section(words[.credits]) {
+            Section {
                 credit("Surya LoikMon OCR", "Surya OCR 2.5, Datalab · OpenRAIL-M", "https://huggingface.co/saikchan/surya-mon-ocr")
                 credit("Pyidaungsu, Padauk, mm3anonta", "SIL Open Font License 1.1", "https://openfontlicense.org")
                 credit("MLX Swift", "MIT, Apple", "https://github.com/ml-explore/mlx-swift")
                 credit("mnw.wikipedia.org", "CC BY-SA 4.0", "https://mnw.wikipedia.org")
+            } header: {
+                Text(words[.credits]).appFont(.headline)
             }
         }
         .formStyle(.grouped)

@@ -30,7 +30,10 @@ final class AppModel {
     var toDelete: BookDocument?
     var alert: AppAlert?
     var language: AppLanguage {
-        didSet { UserDefaults.standard.set(language.rawValue, forKey: Self.languageKey) }
+        didSet {
+            UserDefaults.standard.set(language.rawValue, forKey: Self.languageKey)
+            menuFont.use(language)
+        }
     }
     /// The size of the letters in the text of a page.
     var textSize: Double {
@@ -42,6 +45,7 @@ final class AppModel {
         didSet { UserDefaults.standard.set(textFont, forKey: Self.textFontKey) }
     }
     let fonts = InstalledFonts()
+    private let menuFont = MenuFont()
     /// Whether to look for a new model once a day.
     var looksForModels: Bool {
         didSet { UserDefaults.standard.set(looksForModels, forKey: Self.looksKey) }
@@ -79,6 +83,7 @@ final class AppModel {
     var document: BookDocument? { library.documents.first { $0.id == selection } }
 
     func start() async {
+        menuFont.use(language)
         watchMemory()
         await library.load()
         if looksForModels { await models.lookForUpdateIfDue() }

@@ -22,13 +22,9 @@ struct FilePages: View {
             header
             if file.kind == .pdf && file.pageCount > 1 {
                 HStack(spacing: 14) {
-                    Picker(words[.whichPages], selection: $choosesSome) {
-                        Text(words[.allPages]).tag(false)
-                        Text(words[.somePages]).tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .fixedSize()
+                    ChoiceBar(
+                        label: words[.whichPages], choices: [.init(id: false, title: words[.allPages]), .init(id: true, title: words[.somePages])],
+                        selection: $choosesSome)
                     if choosesSome {
                         TextField(words[.pageNumbers], text: $range, prompt: Text(words[.rangeHint]))
                             .textFieldStyle(.roundedBorder)
@@ -62,21 +58,18 @@ struct FilePages: View {
             Text(words[.pages, file.pageCount]).foregroundStyle(.secondary)
             Spacer()
             if document.info.files.count > 1 {
-                Button(words[.earlier], systemImage: "arrow.up") { move(by: -1) }.disabled(place == 0).help(words[.earlier])
-                Button(words[.later], systemImage: "arrow.down") { move(by: 1) }.disabled(place == document.info.files.count - 1).help(words[.later])
-                Button(words[.removeFile], systemImage: "trash") { isRemoving = true }.help(words[.removeFile])
+                Button(words[.earlier], systemImage: "arrow.up") { move(by: -1) }.disabled(place == 0).hint(words[.earlier])
+                Button(words[.later], systemImage: "arrow.down") { move(by: 1) }.disabled(place == document.info.files.count - 1).hint(words[.later])
+                Button(words[.removeFile], systemImage: "trash") { isRemoving = true }.hint(words[.removeFile])
             }
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
-        .confirmationDialog(words[.removeFileAsk], isPresented: $isRemoving) {
-            Button(words[.removeFile], role: .destructive) {
+        .sheet(isPresented: $isRemoving) {
+            DialogView(title: words[.removeFileAsk], message: words[.removeFileWhy], confirm: words[.removeFile]) {
                 isUnfinished = false
                 model.library.remove(file, from: document)
             }
-            Button(words[.cancel], role: .cancel) {}
-        } message: {
-            Text(words[.removeFileWhy])
         }
     }
 

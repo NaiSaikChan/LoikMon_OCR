@@ -42,7 +42,7 @@ struct HelpView: View {
 
     private func row(_ keys: String, _ what: Word) -> some View {
         GridRow {
-            Text(keys).font(.system(.body, design: .rounded).weight(.semibold)).gridColumnAlignment(.trailing)
+            Text(keys).fontWeight(.semibold).gridColumnAlignment(.trailing)
             Text(words[what])
         }
     }
