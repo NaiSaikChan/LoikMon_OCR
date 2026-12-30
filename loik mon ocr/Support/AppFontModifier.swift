@@ -1,3 +1,4 @@
+import MonCore
 import SwiftUI
 
 struct AppFontModifier: ViewModifier {
