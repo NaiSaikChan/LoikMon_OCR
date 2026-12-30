@@ -81,6 +81,7 @@ public final class PageEditor {
     private func takePictures() {
         guard let page, page.layout != seenLayout else { return }
         seenLayout = page.layout
+        placeRest(on: page.layout ?? [])
         let fresh = page.blocks
         for (i, picture) in fresh.enumerated() where picture.isPicture && !blocks.contains(where: { $0.content == picture }) {
             let new = EditorBlock(picture)
@@ -95,6 +96,14 @@ public final class PageEditor {
             for i in past.indices where !past[i].isCleared { insert(into: &past[i].blocks) }
             for i in future.indices where !future[i].isCleared { insert(into: &future[i].blocks) }
         }
+    }
+
+    /// The user drew a block before the places of the paragraphs were known.
+    private func placeRest(on layout: [LayoutBlock]) {
+        guard !isCleared, blocks.contains(where: { !$0.content.isPicture && !$0.content.place.boxes.isEmpty }) else { return }
+        for (i, block) in Page.placingRest(of: blocks.map(\.content), on: layout).enumerated() { blocks[i].content.place = block.place }
+        placeOlderStates()
+        free = page?.blocksWithoutText(besides: blocks.map(\.content)) ?? []
     }
 
     /// Undoing keeps the places that were found since.

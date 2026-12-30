@@ -93,6 +93,29 @@ struct EditingTests {
         #expect(again.free.isEmpty && document.pages[document.keys[0]]?.hidden == [free.box])
     }
 
+    @Test("A block drawn before the places are known leaves the other paragraphs their places", arguments: [true, false])
+    func drawnEarly(isOpen: Bool) async throws {
+        let shop = try Workshop()
+        defer { shop.clean() }
+        let made = try await open(shop, "<p>one two three</p><p>four</p>"), document = made.document, key = document.keys[0]
+        try await shop.wait("places") { document.pages[key]?.layout != nil }
+        let layout = try #require(document.pages[key]?.layout), places = document.pages[key]?.blocks.map(\.place)
+        document.pages[key]?.layout = nil
+        let editor = PageEditor(key, of: document, library: shop.library, reading: shop.service)
+        let box = PageBox(100, 700, 900, 800)
+        editor.draw(box)
+        if isOpen { document.pages[key]?.setLayout(layout) }  // while the block is read
+        try await shop.wait("block") { editor.blocks.contains { $0.plainText == "drawn" } }
+        editor.saveNow()
+        if !isOpen { document.pages[key]?.setLayout(layout) }
+        editor.pageChanged()
+        #expect(editor.free.isEmpty)
+        #expect(editor.blocks.filter { $0.plainText != "drawn" }.map(\.content.place) == places)
+        #expect(document.pages[key]?.blocks.first { $0.text == "drawn" }?.place.boxes == [box])
+        editor.undo()
+        #expect(editor.blocks.map(\.content.place) == places && editor.free.isEmpty)
+    }
+
     @Test("A page that an older version read, and what the user types, get the right order of marks")
     func order() async throws {
         let shop = try Workshop(), wrong = "စ\u{103e}\u{103a}\u{1031}\u{102c}", right = "စှော်"

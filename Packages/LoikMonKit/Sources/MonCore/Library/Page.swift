@@ -101,13 +101,26 @@ public struct Page: Codable, Equatable, Sendable {
         if let places, places.count == texts.count, isCleared || places.contains(where: { !$0.boxes.isEmpty }) {
             return zip(texts, places).map { TextBlock(text: $0, place: $1) }
         }
-        let found = (layout ?? []).filter(\.hasText)
+        return Self.placed(texts, on: layout ?? [])
+    }
+
+    /// Finds the block that each paragraph is printed in.
+    private static func placed(_ texts: [String], on layout: [LayoutBlock]) -> [TextBlock] {
+        let found = layout.filter(\.hasText)
         let lengths = texts.map { StyledPiece.plain($0).unicodeScalars.count }
         let matches = PageLayout.match(lengths: lengths, counts: PageLayout.sizes(found, total: lengths.reduce(0, +)))
         return zip(texts, matches).map { text, match in
             let largest = match.map { found[$0] }.max { $0.count < $1.count }
             return TextBlock(text: text, place: Placement(label: largest?.label ?? "Text", boxes: match.map { found[$0].box }))
         }
+    }
+
+    /// Places for the paragraphs that have none, when the user drew a block before the model was asked for the layout.
+    static func placingRest(of blocks: [TextBlock], on layout: [LayoutBlock]) -> [TextBlock] {
+        let rest = blocks.indices.filter { !blocks[$0].isPicture && blocks[$0].place.boxes.isEmpty && !blocks[$0].text.isEmpty }
+        var blocks = blocks
+        for (i, block) in zip(rest, placed(rest.map { blocks[$0].text }, on: layout)) { blocks[i].place = block.place }
+        return blocks
     }
 
     /// Blocks that the model saw, but that no paragraph belongs to.
@@ -137,6 +150,9 @@ public struct Page: Codable, Equatable, Sendable {
     /// Takes over what the model saw. Pictures that the user has already drawn stay.
     mutating func setLayout(_ blocks: [LayoutBlock]) {
         let own = isCleared ? nil : pictures
+        if !isCleared, let now = places, now.contains(where: { !$0.boxes.isEmpty }) {
+            places = Self.placingRest(of: paragraphs, on: blocks).map(\.place)
+        }
         layout = blocks
         guard let own else { return }
         pictures = nil
