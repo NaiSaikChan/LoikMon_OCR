@@ -1,5 +1,6 @@
 import AppKit
 import MonCore
+import SwiftUI
 import Testing
 @testable import loik_mon_ocr
 
@@ -45,5 +46,24 @@ struct ParagraphTests {
         let container = try #require(view.textContainer), layout = try #require(view.layoutManager)
         layout.ensureLayout(for: container)
         #expect(container.size.width == 500 && layout.usedRect(for: container).height <= high)
+    }
+
+    @Test("The text stays in its place when the space gets narrower")
+    func narrower() throws {
+        let field = ParagraphField(text: String(repeating: "လိက်မန် ", count: 60), label: "", font: BundledFont.pyidaungsu.family, size: 18, onChange: { _ in }, onFocus: {})
+        let host = NSHostingView(rootView: VStack(spacing: 0) { field; Spacer(minLength: 0) })
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 700, height: 900), styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = host
+        for width in [700.0, 300, 500] {
+            window.setContentSize(CGSize(width: width, height: 900))
+            host.layoutSubtreeIfNeeded()
+            let view = try #require(Self.textView(in: host))
+            let place = view.convert(view.bounds, to: host)
+            #expect(abs(place.minY) < 1 && place.width == width && place.height == view.height(for: width))
+        }
+    }
+
+    private static func textView(in view: NSView) -> ParagraphTextView? {
+        (view as? ParagraphTextView) ?? view.subviews.lazy.compactMap { textView(in: $0) }.first
     }
 }

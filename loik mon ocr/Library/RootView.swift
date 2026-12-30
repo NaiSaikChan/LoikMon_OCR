@@ -29,6 +29,7 @@ struct RootView: View {
         .overlay {
             if isDropping { DropHint() }
         }
+        .onAppear { hideDocuments() }  // macOS remembers a hidden list, but the start page needs it
         .onChange(of: model.step) { hideDocuments() }
         .onChange(of: model.selection) { hideDocuments() }
         .sheet(isPresented: $model.isShowingHelp) { HelpView() }
@@ -43,6 +44,6 @@ struct RootView: View {
 
     /// Comparing a page needs the whole width.
     private func hideDocuments() {
-        withAnimation { columns = model.document != nil && model.step == .check ? .detailOnly : .automatic }
+        withAnimation { columns = model.document != nil && model.step == .check ? .detailOnly : .all }
     }
 }

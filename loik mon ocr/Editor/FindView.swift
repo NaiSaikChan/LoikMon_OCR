@@ -22,7 +22,7 @@ struct FindView: View {
                 Spacer()
                 Button(words[.close], systemImage: "xmark") { model.isFinding = false }.labelStyle(.iconOnly).buttonStyle(.borderless)
             }
-            Text(words[.findHint]).appFont(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(words[.findHint]).appFont(.callout).foregroundStyle(.secondary)
             TextField(words[.find], text: $what).focused($isTyping)
             TextField(words[.replaceWith], text: $by)
             HStack {

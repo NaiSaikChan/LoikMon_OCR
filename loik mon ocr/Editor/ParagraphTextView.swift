@@ -42,7 +42,7 @@ final class ParagraphTextView: NSTextView, NSLayoutManagerDelegate {
         view.isAutomaticTextReplacementEnabled = false
         view.isAutomaticSpellingCorrectionEnabled = false
         view.isContinuousSpellCheckingEnabled = false
-        view.isVerticallyResizable = true
+        view.isVerticallyResizable = false  // SwiftUI sets the height; both together draw the text in the wrong place
         view.isHorizontallyResizable = false
         view.textContainerInset = CGSize(width: 0, height: 3)
         return view
