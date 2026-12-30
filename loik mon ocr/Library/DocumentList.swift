@@ -13,7 +13,7 @@ struct DocumentList: View {
                     DocumentRow(document: document).tag(document.id)
                 }
             } header: {
-                Text(words[.documents]).appFont(.caption)
+                Text(words[.documents]).appFont(.caption).foregroundStyle(.secondary)
             }
         }
         .overlay {
