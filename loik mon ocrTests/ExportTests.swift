@@ -72,6 +72,23 @@ struct ExportTests {
         }
     }
 
+    @Test("A tall picture gets a little smaller to stay with its headings and its caption")
+    func tallPicture() throws {
+        let image = NSImage(size: CGSize(width: 60, height: 90), flipped: false) { NSColor.blue.setFill(); $0.fill(); return true }
+        let jpeg = try #require(image.tiffRepresentation.flatMap(NSBitmapImageRep.init)?.representation(using: .jpeg, properties: [:]))
+        let box = PageBox(100, 100, 900, 900), heading = TextBlock(text: "Heading", place: Placement(label: "Section-Header", boxes: []))
+        let picture = ExportPicture(jpeg: jpeg, width: 60, height: 90, share: 0.7)  // 625 points high, of 718
+        let blocks = [TextBlock(text: "before"), heading, heading, TextBlock(picture: box), TextBlock(text: "caption\ncaption"), TextBlock(text: "after")]
+        let book = ExportBook(title: "p", pages: [.init(name: "1", blocks: blocks, pictures: [box: picture])])
+        let document = try #require(PDFDocument(data: PDFExport.data(book)))
+        #expect(document.pageCount == 3)
+        let page = try #require(document.page(at: 1)), text = page.string ?? ""
+        #expect(text.components(separatedBy: "Heading").count == 3 && text.components(separatedBy: "caption").count == 3)
+        let shown = try #require(page.thumbnail(of: CGSize(width: 300, height: 424), for: .mediaBox).tiffRepresentation.flatMap(NSBitmapImageRep.init))
+        let color = try #require(shown.colorAt(x: shown.pixelsWide / 2, y: shown.pixelsHigh / 2)?.usingColorSpace(.deviceRGB))
+        #expect(color.blueComponent > 0.7 && color.redComponent < 0.5)
+    }
+
     @Test("Lines do not run out of the page")
     func width() throws {
         let document = try #require(PDFDocument(data: PDFExport.data(book())))
