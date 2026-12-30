@@ -86,6 +86,10 @@ struct PictureTests {
         #expect(document.pages[document.keys[0]]?.pictures == nil)
 
         editor.remove(photo.id)
+        #expect(editor.notice == .pictureRemoved)
+        editor.undo()
+        #expect(editor.notice == nil)  // its button would undo one more step
+        editor.remove(photo.id)
         editor.saveNow()
         #expect(document.pages[document.keys[0]]?.pictures == [] && document.pages[document.keys[0]]?.isEdited == true)
         editor.addPicture(PageBox(0, 950, 500, 1000))

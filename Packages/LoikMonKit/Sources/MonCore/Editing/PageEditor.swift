@@ -150,6 +150,7 @@ public final class PageEditor {
         if past.count > Self.historyLength { past.removeFirst() }
         future = []
         lastTyped = nil
+        notice = nil  // its button would undo this step instead
     }
 
     private func change(_ body: () -> Void) {
@@ -162,6 +163,7 @@ public final class PageEditor {
     private func show(_ snapshot: Snapshot) {
         (blocks, free, isCleared, selection) = (snapshot.blocks, snapshot.free, snapshot.isCleared, snapshot.selection)
         lastTyped = nil
+        notice = nil
         touched()
     }
 
