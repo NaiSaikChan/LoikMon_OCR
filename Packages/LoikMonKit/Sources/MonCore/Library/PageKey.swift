@@ -1,7 +1,7 @@
 import Foundation
 
 /// A page of a document: which file, and which page of it. It stays the same when more pages are chosen later.
-public struct PageKey: Hashable, Sendable, CustomStringConvertible {
+public struct PageKey: Hashable, Codable, Sendable, CustomStringConvertible {
     public let file: Int
     public let page: Int
 
@@ -12,6 +12,19 @@ public struct PageKey: Hashable, Sendable, CustomStringConvertible {
         let parts = text.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 2 else { return nil }
         self.init(file: parts[0], page: parts[1])
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        guard let key = PageKey(try container.decode(String.self)) else {
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Not a page")
+        }
+        self = key
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(description)
     }
 
     public var description: String {

@@ -24,7 +24,8 @@ struct TextTools: View {
             .fixedSize()
             .disabled(!editor.isEditable)
             Spacer(minLength: 0)
-            Button(words[.findButton], systemImage: "magnifyingglass") { model.isFinding.toggle() }.hint(words[.findButton])
+            Button(words[.chapters], systemImage: "list.bullet.indent") { toggle(.chapters) }.hint(words[.chapters])
+            Button(words[.findButton], systemImage: "magnifyingglass") { toggle(.find) }.hint(words[.findButton])
             Button(words[.copyText], systemImage: "doc.on.doc", action: copy).disabled(editor.plainText.isEmpty).hint(words[.copyText])
             Menu(words[.morePage], systemImage: "ellipsis.circle") {
                 Button(words[.againButton] + "…", systemImage: "arrow.clockwise") { isReadingAgain = true }.disabled(editor.page == nil || editor.page?.again != nil)
@@ -44,6 +45,8 @@ struct TextTools: View {
             DialogView(title: words[.restoreAsk], message: words[.restoreWhy], confirm: words[.restoreGo], action: restore)
         }
     }
+
+    private func toggle(_ panel: SidePanel) { model.panel = model.panel == panel ? nil : panel }
 
     private func copy() {
         NSPasteboard.general.clearContents()

@@ -26,7 +26,7 @@ struct AppCommands: Commands {
             Button(words[.redo], systemImage: "arrow.uturn.forward", action: redo).keyboardShortcut("z", modifiers: [.command, .shift])
         }
         CommandGroup(replacing: .textEditing) {
-            Button(words[.findButton] + "…", systemImage: "magnifyingglass") { model.isFinding = true }
+            Button(words[.findButton] + "…", systemImage: "magnifyingglass") { model.panel = .find }
                 .keyboardShortcut("f")
                 .disabled(!hasDocument || model.step != .check)
         }
@@ -53,6 +53,13 @@ struct AppCommands: Commands {
             Button(words[.removeBlock], systemImage: "trash") { page?.removeBlock() }
                 .keyboardShortcut(.delete, modifiers: [.command, .shift])
                 .disabled(page?.editor?.canRemoveSelection != true)
+            Divider()
+            Button(words[.chapterHere], systemImage: "bookmark") { page?.toggleChapter() }
+                .keyboardShortcut("k")
+                .disabled(page?.editor?.canMarkChapter != true)
+            Button(words[.chapters], systemImage: "list.bullet.indent") { model.panel = model.panel == .chapters ? nil : .chapters }
+                .keyboardShortcut("k", modifiers: [.command, .shift])
+                .disabled(!hasDocument || model.step != .check)
         }
         CommandGroup(replacing: .help) {
             Button(words[.help], systemImage: "questionmark.circle") { model.isShowingHelp = true }

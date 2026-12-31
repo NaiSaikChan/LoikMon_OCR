@@ -98,7 +98,7 @@ public struct Page: Codable, Equatable, Sendable {
 
     private var paragraphs: [TextBlock] {
         let texts = ModelAnswer.paragraphs(of: text)
-        if let places, places.count == texts.count, isCleared || places.contains(where: { !$0.boxes.isEmpty }) {
+        if let places, places.count == texts.count, isCleared || places.contains(where: { !$0.boxes.isEmpty || $0.chapter != nil }) {
             return zip(texts, places).map { TextBlock(text: $0, place: $1) }
         }
         return Self.placed(texts, on: layout ?? [])
@@ -119,7 +119,12 @@ public struct Page: Codable, Equatable, Sendable {
     static func placingRest(of blocks: [TextBlock], on layout: [LayoutBlock]) -> [TextBlock] {
         let rest = blocks.indices.filter { !blocks[$0].isPicture && blocks[$0].place.boxes.isEmpty && !blocks[$0].text.isEmpty }
         var blocks = blocks
-        for (i, block) in zip(rest, placed(rest.map { blocks[$0].text }, on: layout)) { blocks[i].place = block.place }
+        for (i, block) in zip(rest, placed(rest.map { blocks[$0].text }, on: layout)) {
+            let chapter = blocks[i].place.chapter
+            blocks[i].place = block.place
+            blocks[i].place.chapter = chapter
+            if chapter?.isAbove == false { blocks[i].isHeading = true }
+        }
         return blocks
     }
 
@@ -136,7 +141,10 @@ public struct Page: Codable, Equatable, Sendable {
     /// Takes over the user's text as typed. The spelling rules were applied when the page was read.
     public mutating func setBlocks(_ blocks: [TextBlock]) {
         let parts = blocks.flatMap { block in
-            block.isPicture ? [block] : ModelAnswer.paragraphs(of: SpellingRules.ordered(block.text.composed)).map { TextBlock(text: $0, place: block.place) }
+            block.isPicture ? [block] : ModelAnswer.paragraphs(of: SpellingRules.ordered(block.text.composed)).enumerated().map {
+                let part = TextBlock(text: $1, place: block.place)
+                return $0 == 0 ? part : part.withoutChapter
+            }
         }
         let texts = parts.filter { !$0.isPicture }
         text = texts.map(\.text).joined(separator: "\n\n")
@@ -150,7 +158,7 @@ public struct Page: Codable, Equatable, Sendable {
     /// Takes over what the model saw. Pictures that the user has already drawn stay.
     mutating func setLayout(_ blocks: [LayoutBlock]) {
         let own = isCleared ? nil : pictures
-        if !isCleared, let now = places, now.contains(where: { !$0.boxes.isEmpty }) {
+        if !isCleared, let now = places, now.contains(where: { !$0.boxes.isEmpty || $0.chapter != nil }) {
             places = Self.placingRest(of: paragraphs, on: blocks).map(\.place)
         }
         layout = blocks

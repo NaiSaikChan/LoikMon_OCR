@@ -33,6 +33,25 @@ struct ExportTests {
         }
     }
 
+    @Test("With chapters, only they are in the table of contents, with their parts under them")
+    func chapters() throws {
+        func heading(_ text: String, _ mark: ChapterMark?) -> TextBlock { TextBlock(text: text, place: Placement(label: "Section-Header", chapter: mark)) }
+        var book = ExportBook(title: "မန်", pages: [
+            .init(name: "1", blocks: [heading("မာတိကာ", nil), heading("အခန်း (၁)", ChapterMark()), TextBlock(text: "က")]),
+            .init(name: "2", blocks: [heading("ခ", ChapterMark(title: "အပိုင်း ခ", level: 2)), TextBlock(text: "ဂ")]),
+            .init(name: "3", blocks: [TextBlock(text: "ဃ", place: Placement(chapter: ChapterMark(title: "အခန်း (၂)", isAbove: true)))]),
+        ])
+        #expect(book.hasChapters && book.pages[2].parts.count == 2)
+        let entries = book.pages.flatMap(\.parts).compactMap { if case .text(let block) = $0 { book.contentsEntry(of: block) } else { nil } }
+        #expect(entries.map(\.title) == ["အခန်း (၁)", "အပိုင်း ခ", "အခန်း (၂)"] && entries.map(\.level) == [1, 2, 1])
+        #expect(ContentsTree.trees([1, 2, 3, 2, 1]) == [.init(index: 0, parts: [.init(index: 1, parts: [.init(index: 2)]), .init(index: 3)]), .init(index: 4)])
+        book.font = ExportFont(.padauk)
+        if let folder = ProcessInfo.processInfo.environment["LOIKMON_EXPORT"] {
+            try WordExport.data(book).write(to: URL(filePath: folder).appending(path: "chapters.docx"))
+            try EPUBExport.data(book).write(to: URL(filePath: folder).appending(path: "chapters.epub"))
+        }
+    }
+
     @Test("Every font of the app can be used, and Mon letters always have one")
     func fonts() throws {
         let latin = ExportFont(family: "Times \"X\"", file: nil, hasMon: false), local = ExportFont(family: "Mon Y", file: nil, hasMon: true)

@@ -241,7 +241,7 @@ public final class PageEditor {
         let text = blocks[i].content.text
         let first = StyledPiece.cut(text, from: 0, to: place).trimmed, second = StyledPiece.cut(text, from: place).trimmed
         guard !first.isEmpty, !second.isEmpty else { return false }
-        let new = EditorBlock(TextBlock(text: second, place: blocks[i].content.place))
+        let new = EditorBlock(TextBlock(text: second, place: blocks[i].content.place).withoutChapter)
         change {
             blocks[i].content.text = first
             blocks.insert(new, at: i + 1)
@@ -288,7 +288,30 @@ public final class PageEditor {
 
     public func toggleHeading(_ id: EditorBlock.ID) {
         guard let i = index(of: id), !blocks[i].content.isPicture else { return }
-        change { blocks[i].content.isHeading.toggle() }
+        change {
+            blocks[i].content.isHeading.toggle()
+            if !blocks[i].content.isHeading { blocks[i].content.place.chapter = nil }
+        }
+    }
+
+    /// Begins a chapter with this paragraph, or takes the mark away.
+    public func toggleChapter(_ id: EditorBlock.ID) {
+        guard let i = index(of: id), !blocks[i].content.isPicture else { return }
+        change {
+            if blocks[i].content.place.chapter == nil {
+                blocks[i].content.place.chapter = ChapterMark()
+                blocks[i].content.isHeading = true
+            } else {
+                blocks[i].content.place.chapter = nil
+            }
+        }
+        saveNow()
+    }
+
+    public var canMarkChapter: Bool { isEditable && index(of: selection).map { !blocks[$0].content.isPicture && !blocks[$0].isBeingRead } ?? false }
+
+    public func toggleChapterAtSelection() {
+        if canMarkChapter, let selection { toggleChapter(selection) }
     }
 
     public func remove(_ id: EditorBlock.ID) {

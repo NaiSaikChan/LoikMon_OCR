@@ -12,7 +12,12 @@ public enum ExportPart: Sendable {
     /// The parts of a page. A picture that is not in `pictures` is left out.
     static func parts(of blocks: [TextBlock], pictures: [PageBox: ExportPicture]) -> [ExportPart] {
         var out: [ExportPart] = [], last: PageBox?
-        for block in blocks {
+        for var block in blocks {
+            if let mark = block.place.chapter, mark.isAbove {  // the title is not in the text
+                let title = Placement(label: "Section-Header", chapter: ChapterMark(level: mark.level))
+                (out, last) = (out + [.text(TextBlock(text: mark.title, place: title))], nil)
+                block.place.chapter = nil
+            }
             guard block.isPicture else {
                 (out, last) = (out + [.text(block)], nil)
                 continue

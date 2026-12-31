@@ -24,4 +24,6 @@ public struct DocumentInfo: Codable, Equatable, Sendable {
     public var cutsMargins = true
     public var files: [SourceFile] = []
     public var book = BookDetails()
+    /// Nil until the app has looked for the table of contents of the book.
+    public var chapterSearch: ChapterSearch?
 }

@@ -214,6 +214,7 @@ public final class ReadingService {
             }
             markOddLengths(document)
             library.setState(.done, of: document)
+            await library.findChaptersOnce(in: document)
         } catch is Paused {
         } catch {
             if library.contains(document), document.info.state == .queued {

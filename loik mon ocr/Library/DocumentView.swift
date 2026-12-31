@@ -38,6 +38,6 @@ struct DocumentView: View {
             }
         }
         .sheet(isPresented: $model.isExporting) { ExportView(document: document) }
-        .onChange(of: model.step) { _, step in if step == .pages { model.isFinding = false } }
+        .onChange(of: model.step) { _, step in if step == .pages { model.panel = nil } }
     }
 }

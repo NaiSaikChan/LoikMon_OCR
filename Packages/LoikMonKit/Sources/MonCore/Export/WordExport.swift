@@ -72,6 +72,18 @@ public enum WordExport {
         return "<w:p><w:pPr>\(start)<w:jc w:val=\"center\"/></w:pPr>" + drawings.joined(separator: "<w:r><w:t xml:space=\"preserve\"> </w:t></w:r>") + "</w:p>"
     }
 
+    /// Word makes its own table of contents from the headings with a number.
+    private static func style(of block: TextBlock, in book: ExportBook) -> String {
+        guard block.isHeading else { return "" }
+        return "<w:pStyle w:val=\"\(book.contentsEntry(of: block).map { "Heading\($0.level)" } ?? "Subheading")\"/>"
+    }
+
+    private static func headingStyle(_ id: String, _ name: String, size: Int, level: Int?) -> String {
+        "<w:style w:type=\"paragraph\" w:styleId=\"\(id)\"><w:name w:val=\"\(name)\"/><w:basedOn w:val=\"Normal\"/>"
+            + "<w:next w:val=\"Normal\"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before=\"280\" w:after=\"140\" w:line=\"\(size * 19 + 12)\" w:lineRule=\"atLeast\"/>"
+            + "\(level.map { "<w:outlineLvl w:val=\"\($0 - 1)\"/>" } ?? "")</w:pPr><w:rPr><w:sz w:val=\"\(size)\"/><w:szCs w:val=\"\(size)\"/></w:rPr></w:style>"
+    }
+
     /// The text of the document, and its pictures in the order of their numbers.
     private static func body(_ book: ExportBook) -> (text: String, pictures: [Data]) {
         var out = book.cover.map { cover(book, $0) } ?? "", files = book.cover.map { [$0.jpeg] } ?? []
@@ -87,7 +99,7 @@ public enum WordExport {
                     if let rows = TextTable.rows(of: block.text) {
                         out += (startsPage ? "<w:p><w:pPr>\(new)</w:pPr></w:p>" : "") + table(rows)
                     } else {
-                        out += "<w:p><w:pPr>\(block.isHeading ? "<w:pStyle w:val=\"Heading1\"/>" : "")\(new)</w:pPr>\(runs(block.text))</w:p>"
+                        out += "<w:p><w:pPr>\(style(of: block, in: book))\(new)</w:pPr>\(runs(block.text))</w:p>"
                     }
                 }
             }
@@ -113,9 +125,8 @@ public enum WordExport {
             + "<w:lang w:val=\"en-US\" w:bidi=\"my-MM\"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after=\"160\" "
             + "w:line=\"460\" w:lineRule=\"atLeast\"/></w:pPr></w:pPrDefault></w:docDefaults>"
             + "<w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/><w:qFormat/></w:style>"
-            + "<w:style w:type=\"paragraph\" w:styleId=\"Heading1\"><w:name w:val=\"heading 1\"/><w:basedOn w:val=\"Normal\"/>"
-            + "<w:next w:val=\"Normal\"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before=\"280\" w:after=\"140\" w:line=\"620\" w:lineRule=\"atLeast\"/>"
-            + "<w:outlineLvl w:val=\"0\"/></w:pPr><w:rPr><w:sz w:val=\"32\"/><w:szCs w:val=\"32\"/></w:rPr></w:style></w:styles>"
+            + ChapterMark.levels.map { headingStyle("Heading\($0)", "heading \($0)", size: 34 - 2 * $0, level: $0) }.joined()
+            + headingStyle("Subheading", "Subheading", size: 26, level: nil) + "</w:styles>"
         let footer = "\(head)<w:ftr \(word)><w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr><w:r><w:fldChar w:fldCharType=\"begin\"/></w:r><w:r>"
             + "<w:instrText xml:space=\"preserve\"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType=\"separate\"/></w:r>"
             + "<w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:p></w:ftr>"

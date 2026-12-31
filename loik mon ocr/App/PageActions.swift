@@ -14,6 +14,7 @@ struct PageActions {
     func step(by step: Int) { navigator.step(by: step) }
     func toggleDrawing() { navigator.isDrawing.toggle() }
     func removeBlock() { editor?.removeSelection() }
+    func toggleChapter() { editor?.toggleChapterAtSelection() }
     func togglePicture() { navigator.isAddingPicture.toggle() }
 }
 

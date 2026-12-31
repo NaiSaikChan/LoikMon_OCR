@@ -32,7 +32,14 @@ struct EditorView: View {
         .onAppear(perform: open)
         .onDisappear { model.editing.saveAll() }
         .onChange(of: document.keys) { navigator?.keysChanged() }
-        .modifier(FindInspector(document: document, navigator: navigator))
+        .task(id: document.info.state) { await findChapters() }
+        .modifier(SideInspector(document: document, navigator: navigator))
+    }
+
+    /// For books that were read before the app knew chapters, and for the page that was open while the last one was read.
+    private func findChapters() async {
+        await model.library.findChaptersOnce(in: document)
+        model.editing.pagesChanged(of: document)
     }
 
     private func open() {

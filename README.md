@@ -9,6 +9,8 @@ A native Mac app that turns the Mon text in books and photos into text you can e
 
 Pictures on a page are found by the model, cut out of the original and put into the text at their place, also in the Word, PDF and EPUB files. In the check step one can be moved, removed, or added by drawing around it.
 
+**Chapters** become the table of contents of the Word, PDF and EPUB files. When a book has a printed table of contents, the app finds its titles in the text by itself and begins a chapter at each of them. In the check step chapters can be added, renamed, removed, or made part of another. Without chapters, every heading goes into the table of contents.
+
 The screen is in English, Mon and Burmese. Needs a Mac with Apple silicon, 8 GB of memory or more, and about 3 GB of free disk space.
 
 ## Build

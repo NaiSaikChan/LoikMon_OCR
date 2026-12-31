@@ -7,29 +7,31 @@ public enum Word: String, CaseIterable, Sendable {
     case againButton, againGo, againTurn, againWhy, allChecked, allCheckedState, allPages, already, asText, author
     case back, badLong, badMissing, badRepeats, blankPage, blockBad, blockEmpty, blockFailed, blockLoading
     case blockMemory, blockReading, blockReplaced, blockWaiting, bold, bookLanguage, bookTitle, burmese, busy
-    case canStart, cancel, checkExplained, choose, clearAsk, clearBlocks, clearWhy, cleared, close, copied, copyText
-    case cover, coverChange, coverFirst, coverNone, coverOwn, coverPick, coverType, credits, cutMargins
-    case cutMarginsHint, degrees, delete, deleteAsk, deleteWhy, diskProblem, documentName, documents, drawBlock
-    case drawHint, dropFiles, dropNow, earlier, english, epubHint, exportAll, exportButton, exportChecked
-    case exportExplained, exportThis, exportTitle, exported, failedDamagedModel, failedMark, failedMemory
-    case failedNoModel, failedOther, failedPage, fileDamaged, filePassword, fileProblem, fileType, find, findButton
-    case findHint, findTitle, fitWidth, font, fontNoMon, fontNotInside, fontsOfApp, fontsOfMac, fontsOther, format
-    case found, foundNone, freeHint, general, goOn, heading, help, hero, home, hours, italic, joinPrevious, keyJoin
-    case keyPage, keySplit, keyStyle, kinds, language, largerText, later, loading, lookingForPictures, making
-    case markDone, markHint, minutes, modelAutomatic, modelBack, modelBackWhy, modelDamaged, modelDiskFull
-    case modelDownload, modelDownloading, modelInstalled, modelLook, modelLooking, modelNeeded, modelNeededWhy
-    case modelNeedsApp, modelNewest, modelNone, modelOffline, modelPreparing, modelServer, modelTitle, modelUpdate
-    case modelUpdateButton, modelUpdateWhy, mon, moreFiles, morePage, moveDown, moveUp, needsLook, newPages, next
-    case nextPage, noDocuments, noText, notReadYet, `open`, optional, original, page, pageList, pageNumbers, pages
-    case pagesExplained, paragraph, pause, pausedLine, pausing, pdfHint, pickHint, picture, pictureRemoved, pictures
-    case picturesMissing, placing, plainText, previousPage, privacy, rangeBad, rangeHint, rangeNone, readMark
-    case readPicture, readingLine, redo, removeBlock, removeBlockHint, removeFile, removeFileAsk, removeFileWhy
-    case removeParagraph, removed, rename, replaceAll, replaceWith, replaced, replacedNone, restore, restoreAsk
-    case restoreGo, restoreWhy, reveal, save, saved, saving, selectDocument, settings, setupTitle, shortcuts
-    case showBlocks, skipPictures, smallerText, somePages, start, stateCheck, stateFailed, stateNew, statePaused
-    case stateReading, stateWaiting, stepAdd, stepCheck, stepExport, stepPages, textHint, textOnly, textPanel
-    case textSize, themeColor, themeOwn, themeUsual, timeLeft, toEditor, toRead, tryAgain, turn, typeHere
-    case underOneMinute, undo, undoIt, unknown, unmark, unsaved, version, waitingAgain, waitingDraw, waitingLine
-    case waitingPage, warnCheck, warnWaiting, welcomeExplained, whichPages, withPictures, wordHint, year, yearHint
-    case yearWrong, zoomIn, zoomOut
+    case canStart, cancel, chapter, chapterHere, chapterInside, chapterOutside, chapterPut, chapterRemove, chapters
+    case chaptersCount, chaptersEmpty, chaptersFind, chaptersFinding, chaptersHint, chaptersMissing
+    case chaptersMissingHint, chaptersNone, chaptersRemoveAll, checkExplained, choose, clearAsk, clearBlocks
+    case clearWhy, cleared, close, copied, copyText, cover, coverChange, coverFirst, coverNone, coverOwn, coverPick
+    case coverType, credits, cutMargins, cutMarginsHint, degrees, delete, deleteAsk, deleteWhy, diskProblem
+    case documentName, documents, drawBlock, drawHint, dropFiles, dropNow, earlier, english, epubHint, exportAll
+    case exportButton, exportChecked, exportExplained, exportThis, exportTitle, exported, failedDamagedModel
+    case failedMark, failedMemory, failedNoModel, failedOther, failedPage, fileDamaged, filePassword, fileProblem
+    case fileType, find, findButton, findHint, findTitle, fitWidth, font, fontNoMon, fontNotInside, fontsOfApp
+    case fontsOfMac, fontsOther, format, found, foundNone, freeHint, general, goOn, heading, help, hero, home, hours
+    case italic, joinPrevious, keyJoin, keyPage, keySplit, keyStyle, kinds, language, largerText, later, loading
+    case lookingForPictures, making, markDone, markHint, minutes, modelAutomatic, modelBack, modelBackWhy
+    case modelDamaged, modelDiskFull, modelDownload, modelDownloading, modelInstalled, modelLook, modelLooking
+    case modelNeeded, modelNeededWhy, modelNeedsApp, modelNewest, modelNone, modelOffline, modelPreparing
+    case modelServer, modelTitle, modelUpdate, modelUpdateButton, modelUpdateWhy, mon, moreFiles, morePage, moveDown
+    case moveUp, needsLook, newPages, next, nextPage, noDocuments, noText, notReadYet, `open`, optional, original
+    case page, pageList, pageNumbers, pages, pagesExplained, paragraph, pause, pausedLine, pausing, pdfHint
+    case pickHint, picture, pictureRemoved, pictures, picturesMissing, placing, plainText, previousPage, privacy
+    case rangeBad, rangeHint, rangeNone, readMark, readPicture, readingLine, redo, removeBlock, removeBlockHint
+    case removeFile, removeFileAsk, removeFileWhy, removeParagraph, removed, rename, replaceAll, replaceWith
+    case replaced, replacedNone, restore, restoreAsk, restoreGo, restoreWhy, reveal, save, saved, saving
+    case selectDocument, settings, setupTitle, shortcuts, showBlocks, skipPictures, smallerText, somePages, start
+    case stateCheck, stateFailed, stateNew, statePaused, stateReading, stateWaiting, stepAdd, stepCheck, stepExport
+    case stepPages, textHint, textOnly, textPanel, textSize, themeColor, themeOwn, themeUsual, timeLeft, toEditor
+    case toRead, tryAgain, turn, typeHere, underOneMinute, undo, undoIt, unknown, unmark, unsaved, version
+    case waitingAgain, waitingDraw, waitingLine, waitingPage, warnCheck, warnWaiting, welcomeExplained, whichPages
+    case withPictures, wordHint, year, yearHint, yearWrong, zoomIn, zoomOut
 }

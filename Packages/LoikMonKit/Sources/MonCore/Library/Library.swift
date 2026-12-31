@@ -17,6 +17,7 @@ public final class Library {
     public var writeProblem: String?
     @ObservationIgnored public nonisolated let folder: URL
     private var beforeReplacing: [String: [PageKey: Page]] = [:]
+    var chaptersBefore: [String: ChaptersBefore] = [:]
 
     public init(folder: URL) { self.folder = folder }
 
@@ -162,6 +163,7 @@ public final class Library {
         if old?.status == .drawn, old?.again == nil { return }  // the user began to draw blocks on it meanwhile
         var page = Page(status: status)
         (page.warning, page.record, page.read, page.text) = (warning, record, text, text)
+        if let old { page.takeChapters(from: old) }
         save(page, key, of: document)
     }
 
@@ -216,6 +218,7 @@ public final class Library {
     public func restore(_ key: PageKey, of document: BookDocument) {
         guard var page = document.pages[key], page.again == nil else { return }
         (page.text, page.places, page.pictures, page.hidden, page.isChecked, page.isCleared) = (page.read, nil, nil, nil, false, false)
+        if let old = document.pages[key] { page.takeChapters(from: old) }
         save(page, key, of: document)
     }
 

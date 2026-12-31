@@ -32,6 +32,11 @@ public struct StyledPiece: Equatable, Sendable {
     /// The text without the marks for bold and italic.
     public static func plain(_ text: String) -> String { pieces(of: text).map(\.text).joined() }
 
+    /// The same on one line, for a table of contents.
+    public static func oneLine(_ text: String) -> String {
+        plain(text).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
     /// The opposite of `pieces(of:)`. Spaces at the ends of a bold or italic piece stay outside.
     public static func markup(_ pieces: [StyledPiece]) -> String {
         joined(pieces).map { piece in

@@ -30,7 +30,10 @@ struct ParagraphRow: View {
                 } else if let rows {
                     TableGrid(editor: editor, block: block, rows: rows)
                 } else {
-                    field
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let mark = block.content.place.chapter { ChapterBadge(mark: mark).padding(.top, 6) }
+                        field
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -78,6 +81,7 @@ struct ParagraphRow: View {
                 Toggle(words[.asText], isOn: $isTableAsText)
             } else {
                 Button(words[.heading], systemImage: block.content.isHeading ? "checkmark" : "textformat.size") { editor.toggleHeading(block.id) }
+                Button(words[.chapterHere], systemImage: block.content.place.chapter == nil ? "bookmark" : "checkmark") { editor.toggleChapter(block.id) }
             }
             if !block.content.isPicture {
                 Button(words[.joinPrevious], systemImage: "arrow.up.to.line") { editor.join(block.id) }.disabled(!editor.canJoin(block.id))

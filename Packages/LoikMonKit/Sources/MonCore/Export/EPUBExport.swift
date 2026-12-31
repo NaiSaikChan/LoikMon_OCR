@@ -13,7 +13,8 @@ public enum EPUBExport {
         for page in book.pages {
             for (i, part) in page.parts.enumerated() {
                 let block: TextBlock? = if case .text(let block) = part { block } else { nil }
-                let startsFile = book.startsPages ? i == 0 : block?.isHeading == true && size >= chapter || size > longest
+                let startsFile = book.startsPages ? i == 0
+                    : book.hasChapters ? block?.place.chapter != nil || size > longest : block?.isHeading == true && size >= chapter || size > longest
                 if out.isEmpty || startsFile { (out, size) = (out + [[]], 0) }
                 out[out.count - 1].append(Part(page: page.name, content: part))
                 size += block?.text.unicodeScalars.count ?? 0
@@ -39,7 +40,7 @@ public enum EPUBExport {
                 + "</head><body>\(body)</body></html>"
         }
 
-        var texts: [(file: String, data: String)] = [], contents: [(target: String, name: String)] = [], pages: [(target: String, name: String)] = []
+        var texts: [(file: String, data: String)] = [], contents: [(target: String, name: String, level: Int)] = [], pages: [(target: String, name: String)] = []
         var headings = 0, pictures: [Data] = []
         for (n, parts) in files(book).enumerated() {
             let number = String(n + 1), file = "text\(String(repeating: "0", count: max(0, 4 - number.count)))\(number).xhtml"
@@ -59,24 +60,34 @@ public enum EPUBExport {
                     return "<table>" + rows.map { "<tr>" + $0.map { "<td>\(look($0))</td>" }.joined() + "</tr>" }.joined() + "</table>"
                 }
                 guard block.isHeading else { return "<p>\(look(block.text))</p>" }
+                // Headings that are not in the table of contents are one step smaller than the smallest chapter.
+                guard let entry = book.contentsEntry(of: block) else { return "<h5>\(look(block.text))</h5>" }
                 headings += 1
-                contents.append(("\(file)#h\(headings)", ExportBook.escaped(ExportBook.oneLine(block.text))))
-                return "<h2 id=\"h\(headings)\">\(look(block.text))</h2>"
+                contents.append(("\(file)#h\(headings)", ExportBook.escaped(entry.title), entry.level))
+                return "<h\(entry.level + 1) id=\"h\(headings)\">\(look(block.text))</h\(entry.level + 1)>"
             }
             texts.append((file, page(body.joined(separator: "\n"))))
             pages.append((file, ExportBook.escaped(parts[0].page)))
         }
         if texts.isEmpty { (texts, pages) = ([("text0001.xhtml", page("<p></p>"))], [("text0001.xhtml", title)]) }
-        if contents.isEmpty { contents = book.startsPages ? pages : [(pages[0].target, title)] }  // no headings
+        if contents.isEmpty { contents = book.startsPages ? pages.map { ($0.target, $0.name, 1) } : [(pages[0].target, title, 1)] }  // no headings
+
+        let tree = ContentsTree.trees(contents.map(\.level))
+        func list(_ items: [ContentsTree]) -> String {
+            "<ol>" + items.map { "<li><a href=\"\(contents[$0.index].target)\">\(contents[$0.index].name)</a>\($0.parts.isEmpty ? "" : list($0.parts))</li>" }.joined() + "</ol>"
+        }
+        func points(_ items: [ContentsTree]) -> String {
+            items.map { item in
+                "<navPoint id=\"n\(item.index + 1)\" playOrder=\"\(item.index + 1)\"><navLabel><text>\(contents[item.index].name)</text></navLabel>"
+                    + "<content src=\"\(contents[item.index].target)\"/>\(points(item.parts))</navPoint>"
+            }.joined()
+        }
 
         let id = "urn:uuid:\(UUID().uuidString.lowercased())"
-        let nav = page("<nav epub:type=\"toc\" id=\"toc\"><h1>\(title)</h1><ol>" + contents.map { "<li><a href=\"\($0.target)\">\($0.name)</a></li>" }.joined()
-            + "</ol></nav>", " xmlns:epub=\"http://www.idpf.org/2007/ops\"")
+        let nav = page("<nav epub:type=\"toc\" id=\"toc\"><h1>\(title)</h1>" + list(tree) + "</nav>", " xmlns:epub=\"http://www.idpf.org/2007/ops\"")
         let ncx = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ncx xmlns=\"http://www.daisy.org/z3986/2005/ncx/\" version=\"2005-1\"><head>"
             + "<meta name=\"dtb:uid\" content=\"\(id)\"/></head><docTitle><text>\(title)</text></docTitle><navMap>"
-            + contents.enumerated().map {
-                "<navPoint id=\"n\($0 + 1)\" playOrder=\"\($0 + 1)\"><navLabel><text>\($1.name)</text></navLabel><content src=\"\($1.target)\"/></navPoint>"
-            }.joined() + "</navMap></ncx>"
+            + points(tree) + "</navMap></ncx>"
 
         var about = book.author.isEmpty ? "" : "<dc:creator>\(ExportBook.escaped(book.author))</dc:creator>"
         if !book.year.isEmpty { about += "<dc:date>\(String(repeating: "0", count: max(0, 4 - book.year.count)))\(book.year)</dc:date>" }
@@ -107,6 +118,8 @@ public enum EPUBExport {
             body { font-family: \(families), "Padauk", serif; line-height: 1.8; word-break: keep-all; overflow-wrap: break-word; }
             p { margin: 0 0 0.8em; }
             h1, h2 { font-size: 1.3em; font-weight: normal; line-height: 1.7; margin: 1.2em 0 0.6em; page-break-after: avoid; }
+            h3 { font-size: 1.2em; font-weight: normal; line-height: 1.7; margin: 1.1em 0 0.5em; page-break-after: avoid; }
+            h4, h5 { font-size: 1.1em; font-weight: normal; line-height: 1.7; margin: 1em 0 0.5em; page-break-after: avoid; }
             .cover { text-align: center; }
             .cover img { max-width: 100%; max-height: 98vh; }
             .picture { margin: 0.4em 0 1em; text-align: center; page-break-inside: avoid; page-break-after: avoid; }

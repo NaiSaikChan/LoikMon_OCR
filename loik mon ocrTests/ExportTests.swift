@@ -29,6 +29,22 @@ struct ExportTests {
         #expect(document.page(at: 2)?.string?.contains("bold") == true)
     }
 
+    @Test("With chapters, the outline has only them, and their parts under them")
+    func chapters() throws {
+        AppFont.register()
+        func heading(_ text: String, _ mark: ChapterMark?) -> TextBlock { TextBlock(text: text, place: Placement(label: "Section-Header", chapter: mark)) }
+        let pages = [
+            ExportBook.Page(name: "1", blocks: [heading("no chapter", nil), heading("one", ChapterMark()), heading("part", ChapterMark(level: 2))]),
+            ExportBook.Page(name: "2", blocks: [TextBlock(text: "text", place: Placement(chapter: ChapterMark(title: "two", isAbove: true)))]),
+        ]
+        var book = ExportBook(title: "p", pages: pages)
+        book.startsPages = true
+        let document = try #require(PDFDocument(data: PDFExport.data(book))), root = try #require(document.outlineRoot)
+        #expect((0..<root.numberOfChildren).compactMap { root.child(at: $0)?.label } == ["one", "two"])
+        #expect(root.child(at: 0)?.child(at: 0)?.label == "part" && document.page(at: 1)?.string?.contains("two") == true)
+        #expect(root.child(at: 1)?.destination?.page == document.page(at: 1))
+    }
+
     @Test("Pictures are in the PDF, and one that does not fit goes to the next page")
     func pictures() throws {
         let image = NSImage(size: CGSize(width: 60, height: 90), flipped: false) { NSColor.blue.setFill(); $0.fill(); return true }

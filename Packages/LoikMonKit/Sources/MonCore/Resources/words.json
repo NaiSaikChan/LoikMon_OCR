@@ -188,6 +188,73 @@
   "my": "မလုပ်တော့ပါ",
   "mnw": "တးပါဲ"
  },
+ "chapter": {
+  "en": "Chapter",
+  "my": "အခန်း"
+ },
+ "chapterHere": {
+  "en": "A chapter begins here",
+  "my": "ဒီနေရာမှ အခန်းစရန်"
+ },
+ "chapterInside": {
+  "en": "Make it a part of the chapter above",
+  "my": "အပေါ်အခန်း၏ အခန်းခွဲ လုပ်ရန်"
+ },
+ "chapterOutside": {
+  "en": "Move it one level up",
+  "my": "အဆင့်တစ်ဆင့် မြှင့်ရန်"
+ },
+ "chapterPut": {
+  "en": "Begins here",
+  "my": "ဒီမှာ စသည်"
+ },
+ "chapterRemove": {
+  "en": "Remove from the chapters",
+  "my": "အခန်းစာရင်းမှ ဖယ်ရန်"
+ },
+ "chapters": {
+  "en": "Chapters",
+  "my": "အခန်းများ"
+ },
+ "chaptersCount": {
+  "en": "{0} chapters",
+  "my": "အခန်း {0} ခု"
+ },
+ "chaptersCount.one": {
+  "en": "1 chapter"
+ },
+ "chaptersEmpty": {
+  "en": "There are no chapters yet. Let the app follow the table of contents that is printed in the book, or choose “A chapter begins here” in the … menu of a paragraph.",
+  "my": "အခန်း မသတ်မှတ်ရသေးပါ။ စာအုပ်ထဲပါသော မာတိကာအတိုင်း သတ်မှတ်ခိုင်းပါ သို့မဟုတ် စာပိုဒ်ဘေးက … ထဲတွင် “ဒီနေရာမှ အခန်းစရန်” ကို ရွေးပါ။"
+ },
+ "chaptersFind": {
+  "en": "Follow the table of contents in the book",
+  "my": "စာအုပ်၏ မာတိကာအတိုင်း သတ်မှတ်ရန်"
+ },
+ "chaptersFinding": {
+  "en": "Looking for the table of contents…",
+  "my": "မာတိကာကို ရှာနေသည်…"
+ },
+ "chaptersHint": {
+  "en": "This is the table of contents of the exported file. Click a chapter to go there.",
+  "my": "ထုတ်ယူမည့်ဖိုင်၏ မာတိကာ ဖြစ်သည်။ အခန်းကို နှိပ်လျှင် ထိုနေရာသို့ ရောက်မည်။"
+ },
+ "chaptersMissing": {
+  "en": "Not found in the text: {0}",
+  "my": "စာထဲတွင် မတွေ့သော ခေါင်းစဉ် {0} ခု"
+ },
+ "chaptersMissingHint": {
+  "en": "Open the page where it begins, click the paragraph, and press the button.",
+  "my": "အခန်းစသော စာမျက်နှာကို ဖွင့်ပြီး စာပိုဒ်ကို နှိပ်ပါ။ ထို့နောက် ခလုတ်ကို နှိပ်ပါ။"
+ },
+ "chaptersNone": {
+  "en": "No table of contents with titles that are in the text was found.",
+  "my": "စာထဲက ခေါင်းစဉ်များနှင့် ကိုက်ညီသော မာတိကာ မတွေ့ပါ။"
+ },
+ "chaptersRemoveAll": {
+  "en": "Remove all chapters",
+  "my": "အခန်းအားလုံးကို ဖယ်ရန်"
+ },
  "checkExplained": {
   "en": "Compare the picture on the left with the text on the right. Click any text to correct it. Everything is saved by itself.",
   "my": "ဘယ်ဘက်က မူရင်းပုံနှင့် ညာဘက်က စာကို တိုက်ကြည့်ပါ။ မှားနေသည့် စာကို နှိပ်ပြီး ပြင်ပါ။ ပြင်သမျှကို အလိုအလျောက် သိမ်းပေးသည်။",

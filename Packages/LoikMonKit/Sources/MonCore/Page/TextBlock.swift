@@ -4,9 +4,11 @@ import Foundation
 public struct Placement: Codable, Equatable, Sendable {
     public var label: String
     public var boxes: [PageBox]
+    /// Set when a chapter begins here.
+    public var chapter: ChapterMark?
 
-    public init(label: String = "Text", boxes: [PageBox] = []) {
-        (self.label, self.boxes) = (label, boxes)
+    public init(label: String = "Text", boxes: [PageBox] = [], chapter: ChapterMark? = nil) {
+        (self.label, self.boxes, self.chapter) = (label, boxes, chapter)
     }
 }
 
@@ -28,5 +30,17 @@ public struct TextBlock: Equatable, Sendable {
     public var isHeading: Bool {
         get { Self.headings.contains(place.label) }
         set { place.label = newValue ? "Section-Header" : "Text" }
+    }
+
+    /// The title of the chapter that begins here, on one line.
+    public var chapterTitle: String? {
+        place.chapter.map { $0.title.isEmpty ? StyledPiece.oneLine(text) : $0.title }
+    }
+
+    /// Without the mark of a chapter: for the second part of a paragraph that was split.
+    var withoutChapter: TextBlock {
+        var block = self
+        block.place.chapter = nil
+        return block
     }
 }

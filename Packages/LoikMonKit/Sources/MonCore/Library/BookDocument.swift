@@ -33,6 +33,15 @@ public final class BookDocument: Identifiable {
         keys.filter { pages[$0].map { !$0.isChecked && ($0.warning != nil || $0.status == .failed) } ?? false }
     }
 
+    /// The chapters in the order of the pages.
+    public var chapters: [Chapter] {
+        keys.flatMap { key in
+            (pages[key]?.chapterMarks ?? []).map { block, content in
+                Chapter(id: .init(key: key, block: block), title: content.chapterTitle ?? "", level: content.place.chapter?.level ?? 1)
+            }
+        }
+    }
+
     /// How a page is turned, and its part between header and footer.
     public func view(of key: PageKey) -> (turn: Int, body: PageBody) {
         if let page = pages[key], page.status == .read || page.status == .drawn { return (page.record.turn, page.record.body) }

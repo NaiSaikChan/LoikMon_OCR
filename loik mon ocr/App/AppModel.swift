@@ -24,7 +24,12 @@ final class AppModel {
     }
     var step = Step.pages
     var isExporting = false
-    var isFinding = false
+    /// What is open to the right of the text.
+    var panel: SidePanel?
+    var isPanelOpen: Bool {
+        get { panel != nil }
+        set { if !newValue { panel = nil } }
+    }
     var isShowingHelp = false
     /// The document that the user wants to delete, until they confirm it.
     var toDelete: BookDocument?
@@ -124,6 +129,7 @@ final class AppModel {
     private func selectionChanged() {
         editing.saveAll()
         reading.watched = selection
+        panel = nil
         step = (document?.info.state ?? .new) == .new ? .pages : .check
     }
 

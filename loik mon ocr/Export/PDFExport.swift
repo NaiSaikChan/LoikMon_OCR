@@ -28,8 +28,10 @@ nonisolated struct PDFExport {
         let title: String
         let page: Int
         let y: Double
+        let level: Int
     }
 
+    private let book: ExportBook
     private let context: CGContext
     private let output: NSMutableData
     private var y = 0.0
@@ -42,7 +44,7 @@ nonisolated struct PDFExport {
 
     static func data(_ book: ExportBook) throws -> Data {
         guard var writer = PDFExport(book) else { throw CocoaError(.fileWriteUnknown) }
-        writer.write(book)
+        writer.write()
         return writer.output as Data
     }
 
@@ -52,7 +54,7 @@ nonisolated struct PDFExport {
         var about: [CFString: Any] = [kCGPDFContextTitle: ExportBook.clean(book.title), kCGPDFContextCreator: "Loik Mon OCR"]
         if !book.author.isEmpty { about[kCGPDFContextAuthor] = ExportBook.clean(book.author) }
         guard let consumer = CGDataConsumer(data: output), let context = CGContext(consumer: consumer, mediaBox: &box, about as CFDictionary) else { return nil }
-        (self.output, self.context, hasCover) = (output, context, book.cover != nil)
+        (self.output, self.context, self.book, hasCover) = (output, context, book, book.cover != nil)
         let font = MonFont(family: book.font.family)
         for size in [Self.textSize, Self.headingSize, Self.numberSize] {
             for bold in [false, true] {
@@ -63,7 +65,7 @@ nonisolated struct PDFExport {
 
     // MARK: Pages
 
-    private mutating func write(_ book: ExportBook) {
+    private mutating func write() {
         if let cover = book.cover { drawCover(cover) }
         for page in book.pages {
             if !isOpen || book.startsPages { newPage() }
@@ -132,16 +134,22 @@ nonisolated struct PDFExport {
         y -= high + 14
     }
 
-    /// The headings, to jump to them.
+    /// The headings or chapters, to jump to them.
     private func writeOutline() {
         guard !headings.isEmpty else { return }
-        let children = headings.map { heading -> [CFString: Any] in
-            [
+        CGPDFContextSetOutline(context, [kCGPDFOutlineChildren: outline(ContentsTree.trees(headings.map(\.level)))] as CFDictionary)
+    }
+
+    private func outline(_ items: [ContentsTree]) -> [[CFString: Any]] {
+        items.map { item in
+            let heading = headings[item.index]
+            var entry: [CFString: Any] = [
                 kCGPDFOutlineTitle: heading.title, kCGPDFOutlineDestination: heading.page + (hasCover ? 1 : 0),
                 kCGPDFOutlineDestinationRect: CGRect(x: 0, y: heading.y - 20, width: Self.sheet.width, height: 20).dictionaryRepresentation,
             ]
+            if !item.parts.isEmpty { entry[kCGPDFOutlineChildren] = outline(item.parts) }
+            return entry
         }
-        CGPDFContextSetOutline(context, [kCGPDFOutlineChildren: children] as CFDictionary)
     }
 
     // MARK: Text
@@ -272,7 +280,7 @@ nonisolated struct PDFExport {
         }
         for (i, line) in lines.enumerated() {
             if y - step < Self.margin { newPage() }
-            if block.isHeading, i == 0 { headings.append(Heading(title: ExportBook.oneLine(block.text), page: pageCount, y: y)) }
+            if i == 0, let entry = book.contentsEntry(of: block) { headings.append(Heading(title: entry.title, page: pageCount, y: y, level: entry.level)) }
             draw(line, x: Self.margin, y: y - size * 1.25, size: size)
             y -= step
         }

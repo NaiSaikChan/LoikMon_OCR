@@ -20,7 +20,7 @@ struct FindView: View {
             HStack {
                 Text(words[.findTitle]).appFont(.headline).fontWeight(.semibold)
                 Spacer()
-                Button(words[.close], systemImage: "xmark") { model.isFinding = false }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                Button(words[.close], systemImage: "xmark") { model.panel = nil }.labelStyle(.iconOnly).buttonStyle(.borderless)
             }
             Text(words[.findHint]).appFont(.callout).foregroundStyle(.secondary)
             TextField(words[.find], text: $what).focused($isTyping)
@@ -50,7 +50,7 @@ struct FindView: View {
             try? await Task.sleep(for: .milliseconds(200))
             if !Task.isCancelled { search() }
         }
-        .onExitCommand { model.isFinding = false }
+        .onExitCommand { model.panel = nil }
     }
 
     private func search() {
