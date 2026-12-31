@@ -24,7 +24,7 @@ struct ChaptersView: View {
             Text(words[chapters.isEmpty ? .chaptersEmpty : .chaptersHint]).appFont(.callout).foregroundStyle(.secondary)
             Button(words[.chaptersFind], systemImage: "list.bullet.rectangle", action: find)
                 .disabled(isLooking || document.readCount == 0)
-            ChaptersNote(isLooking: isLooking, foundNone: foundNone, count: chapters.count, undo: model.library.canUndoChapters(in: document) ? undo : nil)
+            ChaptersNote(isLooking: isLooking, foundNone: foundNone, count: chapters.count, undo: model.library.canUndoChapters(in: document) ? { undo() } : nil)
             List {
                 ForEach(chapters) { chapter in
                     ChapterRow(chapter: chapter, page: document.number(of: chapter.id.key), isOpen: chapter.id.key == navigator?.key, open: { open(chapter) }) { title, level in
