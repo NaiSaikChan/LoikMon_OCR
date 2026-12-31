@@ -228,8 +228,8 @@
   "my": "အခန်း မသတ်မှတ်ရသေးပါ။ စာအုပ်ထဲပါသော မာတိကာအတိုင်း သတ်မှတ်ခိုင်းပါ သို့မဟုတ် စာပိုဒ်ဘေးက … ထဲတွင် “ဒီနေရာမှ အခန်းစရန်” ကို ရွေးပါ။"
  },
  "chaptersFind": {
-  "en": "Follow the table of contents in the book",
-  "my": "စာအုပ်၏ မာတိကာအတိုင်း သတ်မှတ်ရန်"
+  "en": "Follow the printed contents",
+  "my": "မာတိကာအတိုင်း သတ်မှတ်ရန်"
  },
  "chaptersFinding": {
   "en": "Looking for the table of contents…",

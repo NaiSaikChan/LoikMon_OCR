@@ -8,7 +8,7 @@ struct MissingChaptersHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(words[.chaptersMissing, count]).appFont(.subheadline).fontWeight(.semibold)
-            Text(words[.chaptersMissingHint]).appFont(.caption).foregroundStyle(.secondary)
+            Text(words[.chaptersMissingHint]).appFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 4)
     }

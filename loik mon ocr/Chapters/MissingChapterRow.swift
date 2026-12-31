@@ -9,7 +9,7 @@ struct MissingChapterRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(AppFont.font(.body, .mon)).foregroundStyle(.secondary).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading)
+            Text(title).font(AppFont.font(.body, .mon)).foregroundStyle(.secondary).lineLimit(6).frame(maxWidth: .infinity, alignment: .leading)
             Button(words[.chapterPut], action: put).controlSize(.small)
         }
         .padding(.vertical, 3)

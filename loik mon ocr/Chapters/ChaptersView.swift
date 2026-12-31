@@ -34,11 +34,8 @@ struct ChaptersView: View {
                     }
                 }
                 if !missing.isEmpty {
-                    Section {
-                        ForEach(missing.indices, id: \.self) { i in MissingChapterRow(title: missing[i]) { put(missing[i]) } }
-                    } header: {
-                        MissingChaptersHeader(count: missing.count)
-                    }
+                    MissingChaptersHeader(count: missing.count)  // the header of a section has only one line
+                    ForEach(missing.indices, id: \.self) { i in MissingChapterRow(title: missing[i]) { put(missing[i]) } }
                 }
             }
             .listStyle(.plain)

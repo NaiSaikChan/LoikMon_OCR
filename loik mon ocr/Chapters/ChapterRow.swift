@@ -31,7 +31,7 @@ struct ChapterRow: View {
                             .font(AppFont.font(.body, .mon))
                             .fontWeight(chapter.level == 1 ? .medium : .regular)
                             .foregroundStyle(isOpen ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                            .lineLimit(3)
+                            .lineLimit(6)  // a whole paragraph can be marked too
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(words.digits(page)).appFont(.caption).foregroundStyle(.secondary)
                     }
