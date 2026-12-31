@@ -1,6 +1,9 @@
 import Foundation
 
 extension Library {
+    /// More letters than this are no title, also when the paragraph begins with one.
+    private nonisolated static let longTitle = 200
+
     /// Looks for the printed table of contents, and begins a chapter at each of its titles. The chapters that the
     /// document has are kept when there is no such table. False when nothing was found.
     @discardableResult
@@ -33,7 +36,8 @@ extension Library {
             let blocks = page.blocks
             if let i = start.block, blocks.indices.contains(i) {
                 let isPrinted = TitleKey(blocks[i].text) == TitleKey(start.title)
-                page.setChapter(ChapterMark(title: isPrinted ? "" : start.title, level: start.level), block: i)
+                let isAbove = start.isRunIn || blocks[i].text.letterCount > Self.longTitle
+                page.setChapter(ChapterMark(title: isPrinted ? "" : start.title, level: start.level, isAbove: isAbove), block: i)
             } else if let i = blocks.firstIndex(where: { !$0.isPicture }) {
                 page.setChapter(ChapterMark(title: start.title, level: start.level, isAbove: true), block: i)
             } else {
@@ -95,7 +99,7 @@ extension Library {
         let blocks = page.blocks, texts = blocks.indices.filter { !blocks[$0].isPicture }
         guard let i = block.flatMap({ texts.contains($0) ? $0 : nil }) ?? texts.first else { return }
         // A long paragraph is no title: the title goes above it.
-        let isAbove = block == nil || blocks[i].text.letterCount > 200
+        let isAbove = block == nil || blocks[i].text.letterCount > Self.longTitle
         page.setChapter(ChapterMark(title: title, isAbove: isAbove), block: i)
         save(page, key, of: document)
         if let i = document.info.chapterSearch?.missing.firstIndex(of: title) {

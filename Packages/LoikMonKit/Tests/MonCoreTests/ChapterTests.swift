@@ -51,6 +51,56 @@ struct ChapterTests {
         #expect(starts(result) == ["5/0 \(Self.titles[0])", "12/0 \(Self.titles[1])", "19/0 \(Self.titles[2])", "26/- \(Self.titles[3])", "33/0 \(Self.titles[4])"])
     }
 
+    @Test("A line of stars is no title, although it stands right above one")
+    func stars() {
+        let contents = ["မာတိကာ"] + zip(Self.titles, numbers).map { "\($0) ... \($1)" }
+        let result = ContentsFinder.find(in: pages(contents) { number, blocks in
+            if number == 19 { blocks.insert(TextBlock(text: "* * *", place: Placement(label: "Section-Header")), at: 0) }
+        })
+        #expect(result.starts.map(\.block) == [0, 0, 1, 0, 0] && result.missing.isEmpty, "\(starts(result))")
+    }
+
+    @Test("A title can be in the first line of its paragraph", arguments: [1, 30])
+    func runIn(_ length: Int) async throws {
+        let text = String(repeating: "ပ္ဍဲအခိၚ်ဂှ် မၞိဟ်အာကၠုၚ်။ ", count: length).trimmed
+        let shop = try Workshop()
+        defer { shop.clean() }
+        await shop.reader.set { page in
+            if page == 1 { return "<p>မာတိကာ</p><p>ဝၚ်မန်မွဲစံၚ် ... ၁<br>လိက်ပတ်ခေတ်တြေံ ... ၃<br>ဘာသာကဵုယေန်သၞၚ် ... ၅</p>" }
+            return [2: "<p>ဝၚ်မန်မွဲစံၚ်</p>", 4: "<p>လိက်ပတ်ခေတ်တြေံ။ ။ \(text)</p>", 6: "<p>ဘာသာကဵုယေန်သၞၚ်။ ။</p>"][page, default: ""] + "<p>ပ္ဍဲအခိၚ်ဂှ်</p>"
+        }
+        let document = try await shop.document()
+        try await shop.read(document)
+        try await shop.wait("chapters") { document.chapters.count == 3 }
+        let isAbove = document.chapters.map { document.pages[$0.id.key]?.blocks[$0.id.block].place.chapter?.isAbove }
+        #expect(document.chapters.map(\.title) == ["ဝၚ်မန်မွဲစံၚ်", "လိက်ပတ်ခေတ်တြေံ", "ဘာသာကဵုယေန်သၞၚ်။ ။"])
+        #expect(isAbove == [false, true, false])  // the last one has nothing after its title
+    }
+
+    @Test("A title above a paragraph does not make a heading of it")
+    func above() {
+        var page = Page(status: .read)
+        page.text = "လိက်ပတ်ခေတ်တြေံ\n\nပ္ဍဲအခိၚ်ဂှ်"
+        page.setChapter(ChapterMark(title: "ခေတ်", isAbove: true), block: 0)
+        page.setChapter(ChapterMark(), block: 1)
+        #expect(page.blocks.map(\.isHeading) == [false, true] && page.chapterMarks.map(\.block) == [0, 1])
+    }
+
+    @Test("The title goes above a long paragraph, although its first line is the title")
+    func longParagraph() async throws {
+        let text = String(repeating: "ပ္ဍဲအခိၚ်ဂှ် မၞိဟ်အာကၠုၚ်။ ", count: 30).trimmed
+        let shop = try Workshop()
+        defer { shop.clean() }
+        await shop.reader.set { page in
+            if page == 1 { return "<p>မာတိကာ</p><p>ဝၚ်မန်မွဲစံၚ် ... ၁<br>လိက်ပတ်ခေတ်တြေံ ... ၃<br>ဘာသာကဵုယေန်သၞၚ် ... ၅</p>" }
+            return [2: "<p>ဝၚ်မန်မွဲစံၚ်</p>", 4: "<p>လိက်ပတ်ခေတ်တြေံ<br>\(text)</p>", 6: "<p>ဘာသာကဵုယေန်သၞၚ်</p>"][page, default: ""] + "<p>ပ္ဍဲအခိၚ်ဂှ်</p>"
+        }
+        let document = try await shop.document()
+        try await shop.read(document)
+        try await shop.wait("chapters") { document.chapters.count == 3 }
+        #expect(document.chapters[1].title == "လိက်ပတ်ခေတ်တြေံ" && document.pages[document.chapters[1].id.key]?.blocks[0].place.chapter?.isAbove == true)
+    }
+
     @Test("Letters as page numbers, titles in two paragraphs, and titles only at the top of the page")
     func letters() {
         let titles = Self.titles

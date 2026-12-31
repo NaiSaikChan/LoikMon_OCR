@@ -20,6 +20,8 @@ struct ContentsFinder {
         let block: Int?
         let title: String
         var level = 1
+        /// The paragraph goes on after its title, so it is no heading.
+        var isRunIn = false
     }
 
     struct Result: Equatable, Sendable {
@@ -30,12 +32,14 @@ struct ContentsFinder {
         var missing: [String] = []
     }
 
-    private struct Paragraph { let page: Int, block: Int, keys: [TitleKey], isHeading: Bool, isHeader: Bool }
-    private struct Candidate { let page: Int, block: Int, likeness: Double, isHeading: Bool, isHeader: Bool }
+    private struct Paragraph { let page: Int, block: Int, keys: [TitleKey], runIn: [TitleKey], isHeading: Bool, isHeader: Bool }
+    private struct Candidate { let page: Int, block: Int, likeness: Double, isRunIn: Bool, isHeading: Bool, isHeader: Bool }
     private struct Entry { var title: String, page: Int?, candidates: [Candidate] = [] }
 
     private static let sure = 0.85, least = 0.68
     private static let longest = 220  // letters of a title
+    /// A title in the first line of its paragraph: "Title။ ။ The text".
+    private static let runIn = Pattern("^([^။\\n]{2,220})။\\s+။\\s*\\S")
 
     private let pages: [Page]
     private var contents: Range<Int> = 0..<0
@@ -106,15 +110,22 @@ struct ContentsFinder {
         let blocks = pages[page].blocks
         return blocks.indices.compactMap { i in
             let block = blocks[i]
-            guard !block.isPicture, TextTable.rows(of: block.text) == nil else { return nil }
+            // Without letters it only separates, as "* * *" does.
+            guard !block.isPicture, block.text.unicodeScalars.contains(where: \.properties.isAlphabetic), TextTable.rows(of: block.text) == nil else { return nil }
             var texts = [block.text]
             if let end = block.text.firstIndex(of: "\n") { texts.append(String(block.text[..<end])) }
             if block.text.letterCount < 80, i + 1 < blocks.count, !blocks[i + 1].isPicture { texts.append(block.text + " " + blocks[i + 1].text) }
-            texts += texts.compactMap(PrintedPage.cut)
-            texts += texts.compactMap(TitleKey.withoutNumber)
-            let keys = texts.filter { $0.letterCount <= Self.longest }.map(TitleKey.init)
-            return keys.isEmpty ? nil : Paragraph(page: page, block: i, keys: keys, isHeading: block.isHeading, isHeader: block.place.label == "Page-Header")
+            let keys = Self.keys(texts), runIn = Self.keys(Self.runIn.matches(in: block.text).first?.groups[1].map { [$0] } ?? [])
+            return keys.isEmpty && runIn.isEmpty ? nil : Paragraph(page: page, block: i, keys: keys, runIn: runIn, isHeading: block.isHeading, isHeader: block.place.label == "Page-Header")
         }
+    }
+
+    /// Also without the page number beside them, and without their own number.
+    private static func keys(_ texts: [String]) -> [TitleKey] {
+        var texts = texts
+        texts += texts.compactMap(PrintedPage.cut)
+        texts += texts.compactMap(TitleKey.withoutNumber)
+        return texts.filter { $0.letterCount <= longest }.map(TitleKey.init)
     }
 
     private func candidates(for title: String) -> [Candidate] {
@@ -123,11 +134,11 @@ struct ContentsFinder {
         if let short { keys.append((TitleKey(short), 0.03)) }
         keys += whole.compactMap(TitleKey.withoutRemark).map { (TitleKey($0), 0.08) }
         let all = paragraphs.compactMap { paragraph -> Candidate? in
-            var likeness = 0.0
-            for (key, less) in keys {
-                for other in paragraph.keys { likeness = max(likeness, key.likeness(to: other, least: Self.least) - less) }
+            func most(_ others: [TitleKey]) -> Double {
+                keys.reduce(0) { most, key in others.reduce(most) { max($0, key.key.likeness(to: $1, least: Self.least) - key.less) } }
             }
-            return likeness > 0 ? Candidate(page: paragraph.page, block: paragraph.block, likeness: likeness, isHeading: paragraph.isHeading, isHeader: paragraph.isHeader) : nil
+            let whole = most(paragraph.keys), runIn = most(paragraph.runIn), likeness = max(whole, runIn)
+            return likeness > 0 ? Candidate(page: paragraph.page, block: paragraph.block, likeness: likeness, isRunIn: runIn > whole, isHeading: paragraph.isHeading, isHeader: paragraph.isHeader) : nil
         }
         // A title at the top of every page: the chapter begins with the first one.
         .reduce(into: (kept: [Candidate](), last: -9)) { out, candidate in
@@ -220,7 +231,7 @@ struct ContentsFinder {
         var out = Result(pages: contents.map { pages[$0].key })
         for (i, entry) in entries.enumerated() {
             if let candidate = chosen[i] {
-                out.starts.append(Start(key: pages[candidate.page].key, block: candidate.block, title: entry.title))
+                out.starts.append(Start(key: pages[candidate.page].key, block: candidate.block, title: entry.title, isRunIn: candidate.isRunIn))
                 continue
             }
             let before = chosen[..<i].last { $0 != nil } ?? nil, after = chosen[(i + 1)...].first { $0 != nil } ?? nil
